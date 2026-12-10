@@ -384,13 +384,13 @@ const OTHERS  = ['廠商','待認領'];
 const PEOPLE  = [...MEMBERS, ...OTHERS];
 
 const PRODUCTS = [
-  { ic:'🍚', nm:'熊好呷油飯', pr:'$100 / 份', ds:'客家葷／芋頭紫米素，單一大份 200g' },
+  { ic:'🍚', nm:'熊好呷油飯', pr:'$100 / 份', ds:'客家風味（葷）／芋頭紫米（素）／麻油雞，單一大份 200g' },
   { ic:'🍵', nm:'天然養生茶', pr:'$60 / 瓶', ds:'烏梅・白鶴靈芝・冷泡・洛神仙楂，依現貨供應' },
   { ic:'🫘', nm:'十二籃手工豆乾', pr:'$100 / 包', ds:'全素 230g，原味／辣味｜開放試吃' },
   { ic:'🥐', nm:'十二籃肉桂捲', pr:'$200 / 份', ds:'三個一份｜每日限量，售完為止' },
 ];
 const STALLS = [
-  { code:'C4', nm:'吃心絕對', ds:'油飯・養生茶・十二籃豆乾・肉桂捲', main:true },
+  { code:'C4', nm:'吃心絕對', ds:'油飯（客家・紫米素・麻油雞）・養生茶・十二籃豆乾・肉桂捲', main:true },
   { code:'C5', nm:'天父的暖暖包', ds:'C4 隔壁攤位' },
   { code:'C6', nm:'啵啵 快樂製造所', ds:'C5 隔壁攤位' },
 ];
@@ -458,9 +458,9 @@ const VENDORS = [
       '養生茶依現貨搭配，未售完可退',
       '19:00 於攤位回收鍋桶',
       '12/12 晚油飯由組員帶離冷藏，不常溫隔夜',
-    ], lines:[
-      ['1212','紫米芋頭油飯','桶',3],['1212','客家油飯','桶',3],['1212','養生茶（依現貨，可退）','瓶',0],
-      ['1213','紫米芋頭油飯（桶數待最終確認）','桶',0],['1213','客家油飯（桶數待最終確認）','桶',0],['1213','養生茶（依現貨，可退）','瓶',0],
+    ], lines:[   // [日期, 品項, 單位, 預設數量, key]（key 固定，雲端以 key 對應）
+      ['1212','芋頭紫米素食油飯','桶',1,'L1'],['1212','客家風味油飯','桶',3,'L2'],['1212','麻油雞油飯','桶',2,'L7'],['1212','養生茶（依現貨，可退）','瓶',0,'L3'],
+      ['1213','芋頭紫米素食油飯','桶',1,'L4'],['1213','客家風味油飯','桶',3,'L5'],['1213','麻油雞油飯','桶',2,'L8'],['1213','養生茶（依現貨，可退）','瓶',0,'L6'],
     ]},
   { id:'chuanxia', name:'傳霞姊', title:'十二籃豆乾＆肉桂捲', checks:[
       '點收窗口：溫國政（送達時間請先告知）',
@@ -496,7 +496,12 @@ function load(){
   VENDORS.forEach(v=>{
     const vs = s.vstate[v.id] = s.vstate[v.id] || {};
     vs.checks = vs.checks || {};
-    vs.lines = vs.lines || v.lines.map((l,i)=>({ key:'L'+(i+1), day:l[0], item:l[1], unit:l[2], qty:l[3], price:'' }));
+    // 依品項定義重整（保留已填的數量與單價；新增的品項帶預設數量）
+    const old = vs.lines || [];
+    vs.lines = v.lines.map((l,i)=>{
+      const key=l[4]||('L'+(i+1)); const o=old.find(x=>x.key===key);
+      return { key, day:l[0], item:l[1], unit:l[2], qty:o?o.qty:l[3], price:o?o.price:'' };
+    });
     vs.note = vs.note || ''; vs.confirmedAt = vs.confirmedAt || ''; vs.updatedAt = vs.updatedAt || 0;
   });
   return s;
@@ -976,7 +981,7 @@ async function pull(){
       if(meta && Number(meta.更新時間)>(vs.updatedAt||0)){
         try{ vs.checks=JSON.parse(meta.勾選||'{}'); }catch(e){}
         vs.confirmedAt=meta.確認時間||''; vs.note=meta.備註||''; vs.updatedAt=Number(meta.更新時間);
-        vs.lines.forEach(l=>{ const r=vrows.find(x=>x.id===`${v.id}:${l.key}`); if(r){ l.qty=Number(r.數量)||0; l.price=r.單價===''?'':Number(r.單價); } });
+        vs.lines.forEach(l=>{ const r=vrows.find(x=>x.id===`${v.id}:${l.key}`); if(r){ l.qty=Number(r.數量)||0; l.price=r.單價===''?'':Number(r.單價); if(r.品項) l.item=String(r.品項); } });
       }
     });
     save(); setBadge('☁️ 已同步'); if(isTeam()) retryPending();
