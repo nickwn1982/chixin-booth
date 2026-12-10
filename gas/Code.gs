@@ -14,6 +14,7 @@
  *   GET  ?action=whoami&email=xxx          → Gmail 白名單比對，回傳組員姓名
  *   POST {action:'upsert', sheet, key, row}       → 依 key 欄更新或新增一列
  *   POST {action:'upsertMany', sheet, key, rows}  → 批次 upsert
+ *   POST {action:'upload', name, mime, data(base64)} → 存到 Drive「C4吃心絕對_物資照片」，回傳檔案 id
  *   （前端用 text/plain 送出，避免 CORS 預檢）
  */
 
@@ -24,7 +25,7 @@ function ss_() { return SHEET_ID ? SpreadsheetApp.openById(SHEET_ID) : Spreadshe
 const SHEETS = {
   '大會與攤位': ['id', '類型', '名稱', '內容', '備註'],
   '組員班表':   ['id', '姓名', 'Gmail', '日期', '時段', '角色', '備註'],
-  '物資清點表': ['id', '品名', '數量', '原認領人', '實際攜帶人', '已交接', '已裝箱', '已抵達', '已帶回', '備註', '更新時間', '更新者', '已刪除'],
+  '物資清點表': ['id', '品名', '數量', '原認領人', '實際攜帶人', '已交接', '已裝箱', '已抵達', '已帶回', '備註', '更新時間', '更新者', '已刪除', '照片'],
   '廠商確認單': ['id', '廠商', '類型', '日期', '品項', '數量', '單位', '單價', '小計', '勾選', '確認時間', '備註', '總金額', '更新時間'],
 };
 
@@ -97,6 +98,7 @@ function doPost(e) {
   lock.waitLock(10000);
   try {
     const body = JSON.parse(e.postData.contents || '{}');
+    if (body.action === 'upload') return json_(upload_(body));
     if (!SHEETS[body.sheet]) return json_({ ok: false, error: 'bad sheet' });
     if (body.sheet === '組員班表' || body.sheet === '大會與攤位') return json_({ ok: false, error: 'read-only' });
     const key = body.key || 'id';
@@ -140,6 +142,28 @@ function upsert_(name, key, row) {
   const values = head.map(function (h) { return row[h] === undefined ? '' : row[h]; });
   if (r > 0) sh.getRange(r, 1, 1, head.length).setValues([values]);
   else sh.appendRow(values);
+}
+
+/** 物資照片／檔案上傳：存到試算表同層的「C4吃心絕對_物資照片」資料夾，知道連結者可檢視 */
+const PHOTO_FOLDER = 'C4吃心絕對_物資照片';
+const MAX_UPLOAD = 25 * 1024 * 1024;
+function photoFolder_() {
+  const file = DriveApp.getFileById(ss_().getId());
+  const parents = file.getParents();
+  const parent = parents.hasNext() ? parents.next() : DriveApp.getRootFolder();
+  const it = parent.getFoldersByName(PHOTO_FOLDER);
+  return it.hasNext() ? it.next() : parent.createFolder(PHOTO_FOLDER);
+}
+function upload_(b) {
+  if (!b.data || !b.mime) return { ok: false, error: 'no data' };
+  const bytes = Utilities.base64Decode(b.data);
+  if (bytes.length > MAX_UPLOAD) return { ok: false, error: 'too large' };
+  const allowed = /^(image\/|video\/|application\/pdf)/;
+  if (!allowed.test(b.mime)) return { ok: false, error: 'type not allowed' };
+  const name = String(b.name || 'upload').replace(/[\\/:*?"<>|]/g, '_').slice(0, 120);
+  const f = photoFolder_().createFile(Utilities.newBlob(bytes, b.mime, name));
+  f.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+  return { ok: true, id: f.getId(), name: name, mime: b.mime, size: bytes.length };
 }
 
 function json_(o) {
