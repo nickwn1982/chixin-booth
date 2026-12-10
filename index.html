@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>C4 吃心絕對｜2026 巴拿巴宣教募款市集</title>
+<meta name="description" content="2026 巴拿巴宣教募款市集 美食攤位 APP：親友導覽、組員專區、廠商確認">
+<meta name="theme-color" content="#9B2226">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="吃心絕對">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{
+  --bg:#FBF6EC; --card:#FFFFFF; --ink:#2B2118; --muted:#7A6A58; --line:#EADFCB;
+  --red:#9B2226; --red-soft:#FBE9E7; --gold:#D98E04; --gold-soft:#FFF4D6;
+  --green:#2D6A4F; --green-soft:#E3F2EA; --blue:#2B4A7A;
+  --r:16px; --shadow:0 2px 10px rgba(80,50,20,.08);
+  --safe-b:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;
+  font-size:17px;line-height:1.55}
+body{padding-bottom:calc(84px + var(--safe-b))}
+a{color:var(--red)}
+header.top{position:sticky;top:0;z-index:20;background:var(--red);color:#fff;
+  padding:calc(10px + env(safe-area-inset-top,0px)) 16px 10px;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+header.top .row{display:flex;align-items:center;gap:10px;max-width:720px;margin:0 auto}
+header.top h1{font-size:19px;margin:0;flex:1;line-height:1.25}
+header.top h1 small{display:block;font-size:12.5px;font-weight:400;opacity:.9}
+.sync{font-size:12px;background:rgba(255,255,255,.18);padding:4px 9px;border-radius:999px;white-space:nowrap}
+main{max-width:720px;margin:0 auto;padding:14px 14px 24px}
+.view{display:none}.view.on{display:block}
+.card{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);padding:16px;margin:0 0 14px;border:1px solid var(--line)}
+.card h2{font-size:19px;margin:0 0 10px;display:flex;align-items:center;gap:8px}
+.card h3{font-size:17px;margin:14px 0 6px}
+.hero{background:linear-gradient(135deg,#9B2226 0%,#B5452B 55%,#D98E04 100%);color:#fff;border:none}
+.hero h2{font-size:23px;margin-bottom:4px}
+.hero p{margin:4px 0;opacity:.95}
+.hero .snow{font-size:13px;letter-spacing:4px;opacity:.75}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 12px}
+.kv b{color:var(--muted);font-weight:600;white-space:nowrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:50px;padding:10px 18px;
+  border-radius:14px;border:2px solid transparent;font:inherit;font-weight:700;font-size:17px;cursor:pointer;
+  background:var(--red);color:#fff;text-decoration:none;width:100%}
+.btn.gold{background:var(--gold)}.btn.green{background:var(--green)}
+.btn.ghost{background:#fff;color:var(--red);border-color:var(--red)}
+.btn.sm{min-height:40px;font-size:15px;padding:6px 12px;width:auto;border-radius:11px}
+.btn:active{transform:scale(.98)}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.pill{display:inline-block;padding:2px 10px;border-radius:999px;font-size:13px;font-weight:700;background:var(--gold-soft);color:#8A5A00;white-space:nowrap}
+.pill.red{background:var(--red-soft);color:var(--red)}.pill.green{background:var(--green-soft);color:var(--green)}
+.pill.gray{background:#EFEAE1;color:var(--muted)}
+.prod{display:flex;gap:12px;padding:12px 0;border-top:1px dashed var(--line)}
+.prod:first-of-type{border-top:none}
+.prod .ic{font-size:34px;line-height:1;width:44px;text-align:center}
+.prod .nm{font-weight:800;font-size:18px}
+.prod .pr{color:var(--red);font-weight:800;font-size:19px;white-space:nowrap}
+.prod .ds{color:var(--muted);font-size:15px}
+.note{background:var(--gold-soft);border-left:5px solid var(--gold);padding:10px 12px;border-radius:10px;font-size:15.5px;margin:10px 0}
+.note.red{background:var(--red-soft);border-color:var(--red)}
+.note.green{background:var(--green-soft);border-color:var(--green)}
+ul.tight{margin:6px 0;padding-left:22px}ul.tight li{margin:3px 0}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;background:#fff;border-top:1px solid var(--line);
+  display:grid;grid-template-columns:repeat(3,1fr);padding-bottom:var(--safe-b);box-shadow:0 -2px 10px rgba(0,0,0,.06)}
+nav.tabs button{background:none;border:none;font:inherit;padding:9px 0 10px;color:var(--muted);font-size:13.5px;font-weight:700;cursor:pointer}
+nav.tabs button .i{display:block;font-size:24px;line-height:1.2}
+nav.tabs button.on{color:var(--red)}
+nav.tabs button.on .i{transform:scale(1.1)}
+.who{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.who button{min-height:56px;border-radius:14px;border:2px solid var(--line);background:#fff;font:inherit;font-weight:800;font-size:16px;cursor:pointer}
+.who button.on{border-color:var(--red);background:var(--red-soft);color:var(--red)}
+.me-bar{display:flex;align-items:center;gap:10px;justify-content:space-between}
+.me-bar .nm{font-size:21px;font-weight:900}
+.shift{border:2px solid var(--line);border-radius:14px;padding:10px 12px;margin:8px 0;background:#fff}
+.shift.mine{border-color:var(--gold);background:var(--gold-soft)}
+.shift .t{font-weight:900;font-size:17px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.shift .m{margin-top:4px;font-size:15.5px}
+.shift .m span.me{background:var(--red);color:#fff;border-radius:6px;padding:0 6px;font-weight:800}
+.daytabs,.filters{display:flex;gap:8px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:none}
+.daytabs button,.filters button{flex:0 0 auto;min-height:42px;padding:6px 14px;border-radius:999px;border:2px solid var(--line);background:#fff;font:inherit;font-weight:800;font-size:15px;cursor:pointer}
+.daytabs button.on,.filters button.on{background:var(--green);border-color:var(--green);color:#fff}
+.item{border:2px solid var(--line);border-radius:14px;padding:12px;margin:10px 0;background:#fff}
+.item.done{opacity:.6}
+.item.alert{border-color:var(--red)}
+.item .hd{display:flex;gap:8px;align-items:flex-start;justify-content:space-between}
+.item .nm{font-weight:900;font-size:17.5px}
+.item .meta{font-size:14.5px;color:var(--muted);margin-top:2px}
+.xfer{display:inline-block;margin-top:6px;background:var(--red);color:#fff;font-weight:900;font-size:14.5px;padding:3px 10px;border-radius:8px}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px}
+.steps button{min-height:58px;border-radius:12px;border:2px solid var(--line);background:#FAF7F1;font:inherit;font-size:13px;font-weight:800;line-height:1.25;cursor:pointer;padding:4px 2px;color:var(--muted)}
+.steps button.ok{background:var(--green);border-color:var(--green);color:#fff}
+.steps button:disabled{opacity:.35;cursor:default}
+.steps button .n{display:block;font-size:17px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+label.f{display:block;font-size:14px;font-weight:700;color:var(--muted);margin:8px 0 3px}
+input,select,textarea{font:inherit;font-size:17px;width:100%;min-height:48px;padding:8px 10px;border-radius:12px;border:2px solid var(--line);background:#fff;color:var(--ink)}
+textarea{min-height:80px}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--gold)}
+.chk{display:flex;gap:12px;align-items:flex-start;padding:12px 4px;border-top:1px dashed var(--line);cursor:pointer;user-select:none}
+.chk:first-of-type{border-top:none}
+.chk .box{flex:0 0 32px;height:32px;border-radius:9px;border:3px solid var(--green);display:flex;align-items:center;justify-content:center;font-weight:900;color:#fff;font-size:20px}
+.chk.on .box{background:var(--green)}
+.chk.on .tx{color:var(--muted);text-decoration:line-through}
+.chk .tx{font-size:16.5px}
+table.q{width:100%;border-collapse:collapse;font-size:15.5px}
+table.q th{text-align:left;color:var(--muted);font-size:13px;padding:6px 4px;border-bottom:2px solid var(--line)}
+table.q td{padding:8px 4px;border-bottom:1px dashed var(--line);vertical-align:middle}
+table.q td.num{text-align:right;white-space:nowrap;font-weight:800}
+table.q input{min-height:42px;padding:4px 6px;text-align:center;font-weight:800}
+table.q .w-qty{width:72px}table.q .w-price{width:84px}
+.total{display:flex;justify-content:space-between;align-items:baseline;font-weight:900;font-size:20px;padding:12px 4px 2px;color:var(--red)}
+.signed{background:var(--green-soft);border:2px solid var(--green);border-radius:14px;padding:12px;font-weight:800;color:var(--green);margin-top:12px}
+.empty{text-align:center;color:var(--muted);padding:20px 0}
+.toast{position:fixed;left:50%;bottom:calc(96px + var(--safe-b));transform:translateX(-50%) translateY(20px);background:#2B2118;color:#fff;padding:12px 18px;border-radius:14px;font-weight:700;opacity:0;transition:.25s;z-index:50;max-width:90vw;text-align:center;pointer-events:none}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+dialog{border:none;border-radius:20px;padding:0;width:min(560px,94vw);box-shadow:0 10px 40px rgba(0,0,0,.25)}
+dialog::backdrop{background:rgba(30,20,10,.5)}
+dialog .dh{background:var(--red);color:#fff;padding:14px 16px;font-weight:900;font-size:18px}
+dialog .db{padding:12px 16px 16px}
+.mini{font-size:13.5px;color:var(--muted)}
+.sec-title{font-size:14px;font-weight:900;color:var(--green);letter-spacing:1px;margin:18px 2px 8px}
+.stall{display:flex;gap:12px;align-items:center;padding:10px 0;border-top:1px dashed var(--line)}
+.stall:first-of-type{border-top:none}
+.stall .code{flex:0 0 52px;height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:19px;color:#fff;background:var(--muted)}
+.stall.main .code{background:var(--red)}
+.progress{height:10px;background:#EFE7D8;border-radius:99px;overflow:hidden;margin:8px 0 2px}
+.progress i{display:block;height:100%;background:var(--green);border-radius:99px;transition:width .3s}
+.hide{display:none!important}
+@media (max-width:380px){.who{grid-template-columns:repeat(3,1fr)}.steps button{font-size:12px}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="row">
+    <h1>🎄 C4 吃心絕對<small>2026 巴拿巴宣教募款市集｜12/12–12/13 大安森林公園</small></h1>
+    <span class="sync" id="syncBadge">💾 本機</span>
+  </div>
+</header>
+
+<main>
+<!-- ================= 1. 親友導覽 ================= -->
+<section class="view on" id="v-guide">
+  <div class="card hero">
+    <div class="snow">❄ ✦ ❄ ✦ ❄</div>
+    <h2>歡迎來 C4「吃心絕對」！</h2>
+    <p>每一份購買都是對宣教的祝福 🙏</p>
+    <div class="kv" style="margin-top:10px">
+      <b style="color:#FFE9B8">日期</b><span>2026/12/12（六）、12/13（日）</span>
+      <b style="color:#FFE9B8">時間</b><span>11:00 – 19:00</span>
+      <b style="color:#FFE9B8">地點</b><span>大安森林公園（市集 C4 攤位）</span>
+    </div>
+    <div class="btns">
+      <a class="btn gold" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=%E5%A4%A7%E5%AE%89%E6%A3%AE%E6%9E%97%E5%85%AC%E5%9C%92">🧭 開啟導航</a>
+      <button class="btn ghost" style="background:#fff" onclick="shareApp()">📤 分享給親友</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>🍱 吃心絕對 主打商品</h2>
+    <div id="prodList"></div>
+    <div class="note green"><b>📦 預購親友領取方式</b><br>
+      預購數量已在當天先預留。請於營業時間（11:00–19:00）到 <b>C4 攤位</b>報上姓名面交即可。<br>
+      <span class="mini">※ 現場不另開放預購；加訂請一手交錢一手交貨，或先付貨款＋運費再寄送。</span></div>
+    <div class="note"><b>🧂 試吃</b>：僅開放「十二籃豆乾」試吃；肉桂捲不試吃。數量有限，售完為止！</div>
+  </div>
+
+  <div class="card">
+    <h2>🗺️ 鄰近攤位</h2>
+    <div id="stallList"></div>
+    <p class="mini">※ C5、C6 為大會攤位資訊，商品內容請以現場為準。</p>
+  </div>
+
+  <div class="card">
+    <h2>🚇 交通與停車懶人包</h2>
+    <h3>✅ 最推薦：搭捷運</h3>
+    <ul class="tight">
+      <li>捷運 <b>淡水信義線「大安森林公園站」</b>：車站就在公園北側信義路三段下方，出站即抵公園。</li>
+      <li>公園四周：北信義路、南和平東路、東建國南路、西新生南路，入園後依市集指標前往 C 區攤位。</li>
+    </ul>
+    <h3>🚗 開車</h3>
+    <ul class="tight">
+      <li>公園設有<b>地下收費停車場</b>，假日易滿，建議提早或改搭捷運。</li>
+      <li>⚠️ <b>公園內部全面禁停</b>，也請勿臨停於園內步道。</li>
+      <li>周邊可停路邊收費格或附近公有停車場，請以導航即時資訊為準。</li>
+    </ul>
+    <a class="btn ghost" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=%E5%A4%A7%E5%AE%89%E6%A3%AE%E6%9E%97%E5%85%AC%E5%9C%92+%E5%81%9C%E8%BB%8A%E5%A0%B4">🅿️ 查附近停車場</a>
+  </div>
+</section>
+
+<!-- ================= 2. 組員專區 ================= -->
+<section class="view" id="v-team">
+  <!-- 登入 -->
+  <div class="card" id="loginCard">
+    <h2>👋 組員登入</h2>
+    <div id="gsiWrap" class="hide">
+      <p class="mini">使用 Gmail 登入（需在組員白名單內）</p>
+      <div id="gsiBtn" style="min-height:44px"></div>
+      <div class="sec-title">或快速切換（測試模式）</div>
+    </div>
+    <p class="mini" id="quickHint">點選你的名字，進入個人視圖：</p>
+    <div class="who" id="whoGrid"></div>
+  </div>
+
+  <div id="teamBody" class="hide">
+    <div class="card">
+      <div class="me-bar">
+        <div><div class="mini">目前身分</div><div class="nm" id="meName"></div></div>
+        <button class="btn sm ghost" onclick="logout()">切換身分</button>
+      </div>
+      <div id="meSummary" style="margin-top:8px"></div>
+    </div>
+
+    <div class="card" style="border:2px solid var(--red)">
+      <h2>📌 置頂提醒</h2>
+      <div id="pinNotes"></div>
+    </div>
+
+    <div class="card">
+      <h2>🗓️ 我的班表</h2>
+      <div class="daytabs" id="dayTabs"></div>
+      <div id="shiftList"></div>
+    </div>
+
+    <div class="card">
+      <h2>📋 現場 SOP</h2>
+      <details open><summary><b>🚚 進場與物流</b></summary>
+        <ul class="tight">
+          <li>公園內禁停 → 一律走 <b>5 號出入口（公車站旁）</b>臨停卸貨，再用推車搬到攤位。</li>
+          <li>油飯廠商 <b>10:00</b> 於 5 號出入口卸貨；<b>19:00</b> 廠商回收鍋桶。</li>
+          <li>大會提供：300×300cm 帳篷、白桌 ×2、椅子 ×4、110V 電力。</li>
+          <li>垃圾自行運至 <b>4 號出入口</b>集中清運。</li>
+          <li>12/12 佈置組 <b>09:00</b> 到場。</li>
+        </ul></details>
+      <details><summary><b>💰 收銀與記帳</b></summary>
+        <ul class="tight">
+          <li>零用金 $5,000（雨儂換好零錢 → 交給國政）。</li>
+          <li>國政收錢（牛仔布圍裙＋斜背小包放大鈔），零錢盒放桌上。</li>
+          <li>紅白塑膠袋以半斤為主，<b>每個收 1 元</b>。</li>
+          <li>結算表採 Amanda 版：每天早／午／晚三班各一份，<b>交接時點數</b>；試吃、贈送、短少寫備註欄。</li>
+          <li><b>12/16（三）前</b>繳交園遊券兌換表＋擺攤損益表給漢堡。</li>
+        </ul></details>
+      <details><summary><b>🎪 佈置要點</b></summary>
+        <ul class="tight">
+          <li>價目牌 60×30cm ×4、大帆布掛在<b>攤位後方</b>（不放桌前），簡單乾淨。</li>
+          <li>惠純：串燈、紙箱｜玉雯：垃圾袋｜Amanda：地墊、手套／口罩／清潔用品／牙籤。</li>
+        </ul></details>
+      <details><summary><b>🧂 試吃與加訂</b></summary>
+        <ul class="tight">
+          <li>只開放豆乾試吃（食物剪剪小塊）；肉桂捲不試吃。</li>
+          <li>預購面交數量含在總數內，<b>當天先預留</b>。</li>
+          <li>不開放陌生人預購；加訂需一手交錢一手交貨，或先收貨款＋運費再寄送。</li>
+        </ul></details>
+    </div>
+
+    <div class="card">
+      <h2>📦 物資清點</h2>
+      <div class="progress"><i id="progBar" style="width:0"></i></div>
+      <div class="mini" id="progText"></div>
+      <div class="filters" id="filters" style="margin-top:10px"></div>
+      <div id="itemList"></div>
+      <div class="btns">
+        <button class="btn green" onclick="openItem()">＋ 新增物資</button>
+        <button class="btn gold" onclick="copyPending()">📋 複製待確認清單</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 3. 廠商確認 ================= -->
+<section class="view" id="v-vendor">
+  <div class="card">
+    <h2>🤝 廠商確認專區</h2>
+    <div class="daytabs" id="vendorTabs"></div>
+    <div class="mini" id="vendorSub"></div>
+  </div>
+  <div class="card">
+    <h2>✅ 進場與配合事項</h2>
+    <div id="vChecks"></div>
+  </div>
+  <div class="card">
+    <h2>🧾 品項・數量・費用核對</h2>
+    <div class="mini">數量與單價可直接修改，總額即時重算。</div>
+    <div id="vLines"></div>
+    <div class="total"><span>總金額</span><span id="vTotal">$0</span></div>
+  </div>
+  <div class="card">
+    <h2>✍️ 簽核與回報</h2>
+    <label class="f" for="vNote">備註（交貨時間、特殊需求…）</label>
+    <textarea id="vNote" placeholder="例：12/13 油飯改為紫米 2、客家 3"></textarea>
+    <div id="vSigned"></div>
+    <div class="btns">
+      <button class="btn green" onclick="vendorConfirm()">✔ 確認無誤</button>
+      <button class="btn gold" onclick="copyVendor()">📋 複製明細</button>
+    </div>
+  </div>
+</section>
+</main>
+
+<nav class="tabs" id="tabs">
+  <button data-v="guide" class="on"><span class="i">🎄</span>親友導覽</button>
+  <button data-v="team"><span class="i">🧑‍🍳</span>組員專區</button>
+  <button data-v="vendor"><span class="i">🤝</span>廠商確認</button>
+</nav>
+
+<dialog id="itemDlg">
+  <div class="dh" id="itemDlgTitle">新增物資</div>
+  <form class="db" method="dialog" onsubmit="saveItem(event)">
+    <input type="hidden" id="fId">
+    <label class="f" for="fName">品名 *</label>
+    <input id="fName" required placeholder="例：延長線 10m">
+    <label class="f" for="fQty">數量</label>
+    <input id="fQty" placeholder="例：2 條">
+    <div class="row2" style="margin-top:0">
+      <div><label class="f" for="fOwner">原認領人</label><select id="fOwner"></select></div>
+      <div><label class="f" for="fCarrier">實際攜帶人</label><select id="fCarrier"></select></div>
+    </div>
+    <label class="f" for="fNote">備註</label>
+    <input id="fNote" placeholder="例：放在紅色收納箱">
+    <div class="btns">
+      <button type="button" class="btn ghost" onclick="itemDlg.close()">取消</button>
+      <button type="submit" class="btn green">儲存</button>
+    </div>
+    <button type="button" id="fDel" class="btn sm ghost hide" style="margin-top:10px;width:100%" onclick="delItem()">🗑 刪除此物資</button>
+  </form>
+</dialog>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* =====================================================================
+ *  設定區（部署前只需改這裡）
+ * ===================================================================== */
+const CONFIG = {
+  // 部署 Code.gs 為網頁應用程式後，貼上 /exec 網址即啟用多人同步；留空 = 純本機模式
+  GAS_URL: '',
+  // Google Identity Services 的 OAuth Client ID；留空 = 不顯示 Gmail 登入按鈕
+  GOOGLE_CLIENT_ID: '',
+  // 測試模式：顯示 8 位組員一鍵快速切換
+  DEV_QUICK_SWITCH: true,
+  // Gmail 白名單（建議放在 Google Sheet「組員班表」的 Gmail 欄，不要寫死在公開原始碼）
+  EMAILS: { /* 'someone@gmail.com': '溫國政' */ },
+  SYNC_INTERVAL_MS: 30000,
+};
+
+/* =====================================================================
+ *  預設資料（無後端時的完整內建資料）
+ * ===================================================================== */
+const MEMBERS = ['溫國政','房惠純','楊雯祺','呂衣綵','吳雨儂','王傳霞','李益芬','李玉雯'];
+const OTHERS  = ['Amanda','廠商','待認領'];
+const PEOPLE  = [...MEMBERS, ...OTHERS];
+
+const PRODUCTS = [
+  { ic:'🍚', nm:'油飯', pr:'$120 / 份', ds:'紫米芋頭（素）／客家（葷），單一大份 250g' },
+  { ic:'🍵', nm:'養生茶', pr:'$60 / 瓶', ds:'烏梅・白鶴・冷泡・洛神，依現貨供應' },
+  { ic:'🫘', nm:'十二籃手工豆乾', pr:'$100 / 包', ds:'全素 230g，原味／辣味｜開放試吃' },
+  { ic:'🥐', nm:'十二籃肉桂捲', pr:'$200 / 盒', ds:'一盒 3 入｜每日限量，售完為止' },
+];
+const STALLS = [
+  { code:'C4', nm:'吃心絕對', ds:'油飯・養生茶・十二籃豆乾・肉桂捲', main:true },
+  { code:'C5', nm:'天父的暖暖包', ds:'C4 隔壁攤位' },
+  { code:'C6', nm:'啵啵 快樂製造所', ds:'C5 隔壁攤位' },
+];
+
+const DAYS = [
+  { key:'1212', label:'12/12（六）', dress:'白色上衣', receive:'溫國政', shifts:[
+    { time:'09:00–13:00', members:['房惠純','楊雯祺','呂衣綵'], acct:'呂衣綵' },
+    { time:'12:00–16:00', members:['吳雨儂','王傳霞','李益芬','房惠純'], acct:'房惠純' },
+    { time:'15:00–19:00', members:['李玉雯','溫國政','李益芬','吳雨儂','王傳霞'], acct:'李玉雯' },
+  ]},
+  { key:'1213', label:'12/13（日）', dress:'灰色上衣', receive:'溫國政', shifts:[
+    { time:'09:00–13:00', members:['李益芬','楊雯祺','溫國政'], acct:'李益芬' },
+    { time:'12:00–16:00', members:['吳雨儂','王傳霞','楊雯祺','李玉雯'], acct:'楊雯祺' },
+    { time:'15:00–19:00', members:['房惠純','呂衣綵','李玉雯','溫國政'], acct:'李玉雯' },
+  ]},
+];
+
+const DEFAULT_ITEMS = [
+  ['零用金 $5,000（已換零錢）','1 份','吳雨儂','溫國政','雨儂已交給國政'],
+  ['傳霞姊認領物資（請點開補登品名）','','王傳霞','溫國政','已交給國政代帶'],
+  ['零錢盒','1 個','溫國政','溫國政','放桌上'],
+  ['牛仔布圍裙＋斜背小包（放大鈔）','1 組','呂衣綵','溫國政','國政收銀用'],
+  ['價目牌 60×30cm','4 片','待認領','待認領','掛攤位後方'],
+  ['大帆布','1 張','待認領','待認領','掛攤位後方，不放桌前'],
+  ['串燈','','房惠純','房惠純',''],
+  ['紙箱','數個','房惠純','房惠純','收攤蓋鍋具推車用'],
+  ['垃圾袋','','李玉雯','李玉雯','垃圾運至 4 號出入口'],
+  ['地墊','','Amanda','Amanda','鍋具/推車/個人物品放上面'],
+  ['手套・口罩・清潔用品・牙籤','','Amanda','Amanda','Amanda 採買'],
+  ['結算表（早/午/晚 ×2 天）','6 份','Amanda','Amanda','交接時點數'],
+  ['紅白塑膠袋（半斤）','','待認領','待認領','每個收 1 元'],
+  ['食物剪（豆乾試吃）','1 把','待認領','待認領',''],
+  ['推車','','待認領','溫國政','5 號出入口接應'],
+].map((r,i)=>({ id:'d'+(i+1), name:r[0], qty:r[1], owner:r[2], carrier:r[3], note:r[4],
+  st:{handover:false,packed:false,arrived:false,returned:false}, updatedAt:0, updatedBy:'' }));
+
+const STAGES = [
+  { k:'handover', t:'已交接\n給代帶人' },
+  { k:'packed',   t:'出發前\n已裝箱' },
+  { k:'arrived',  t:'已抵達\nC4 攤位' },
+  { k:'returned', t:'撤場\n已帶回' },
+];
+
+// 單價預設留空：成本屬內部資訊，不寫進公開原始碼，由廠商頁現場填入（存本機／Google Sheet）
+const VENDORS = [
+  { id:'yantong', name:'彥彤', title:'油飯＆養生茶', checks:[
+      '12/12、12/13 10:00 於「5 號出入口（公車站旁）」卸貨',
+      '推車接應窗口：溫國政（到場前請先電話/LINE 聯繫）',
+      '攤位提供 110V 電力（保溫設備用電量請先告知）',
+      '保溫設備（保溫桶／電鍋）由廠商備妥',
+      '餐具配合：餐盒、筷子、湯匙等數量確認',
+      '養生茶依現貨搭配，未售完可退',
+      '19:00 於攤位回收鍋桶',
+      '12/12 晚油飯由組員帶離冷藏，不常溫隔夜',
+    ], lines:[
+      ['1212','紫米芋頭油飯','桶',3],['1212','客家油飯','桶',3],['1212','養生茶（依現貨，可退）','瓶',0],
+      ['1213','紫米芋頭油飯（桶數待最終確認）','桶',0],['1213','客家油飯（桶數待最終確認）','桶',0],['1213','養生茶（依現貨，可退）','瓶',0],
+    ]},
+  { id:'chuanxia', name:'傳霞姊', title:'十二籃豆乾＆肉桂捲', checks:[
+      '點收窗口：溫國政（送達時間請先告知）',
+      '預購面交數量含在總數內，當天先預留',
+      '豆乾開放試吃（試吃量記入結算表備註）',
+      '肉桂捲每日 60 條、不試吃，售完為止',
+      '12/12 收攤剩餘豆乾由傳霞姊帶回',
+    ], lines:[
+      ['1212','十二籃豆乾','包',250],['1212','十二籃肉桂捲','條',60],
+      ['1213','十二籃豆乾','包',200],['1213','十二籃肉桂捲','條',60],
+    ]},
+];
+
+/* =====================================================================
+ *  狀態與儲存
+ * ===================================================================== */
+const LS_KEY = 'chixin-booth-v1';
+let S = load();
+function load(){
+  let s = null;
+  try{ s = JSON.parse(localStorage.getItem(LS_KEY)); }catch(e){}
+  s = s || {};
+  s.me = s.me || '';
+  s.tab = s.tab || 'guide';
+  s.day = s.day || '1212';
+  s.filter = s.filter || 'related';
+  s.vendor = s.vendor || 'yantong';
+  s.items = Array.isArray(s.items) ? s.items : JSON.parse(JSON.stringify(DEFAULT_ITEMS));
+  s.deleted = s.deleted || {};
+  s.vstate = s.vstate || {};
+  VENDORS.forEach(v=>{
+    const vs = s.vstate[v.id] = s.vstate[v.id] || {};
+    vs.checks = vs.checks || {};
+    vs.lines = vs.lines || v.lines.map((l,i)=>({ key:'L'+(i+1), day:l[0], item:l[1], unit:l[2], qty:l[3], price:'' }));
+    vs.note = vs.note || ''; vs.confirmedAt = vs.confirmedAt || ''; vs.updatedAt = vs.updatedAt || 0;
+  });
+  return s;
+}
+function save(){ try{ localStorage.setItem(LS_KEY, JSON.stringify(S)); }catch(e){} }
+
+/* =====================================================================
+ *  工具
+ * ===================================================================== */
+const $ = s=>document.querySelector(s);
+const esc = s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money = n=>'$'+Math.round(Number(n)||0).toLocaleString('en-US');
+const now = ()=>Date.now();
+const stamp = t=>{ const d=new Date(t); const p=n=>String(n).padStart(2,'0');
+  return `${d.getMonth()+1}/${d.getDate()} ${p(d.getHours())}:${p(d.getMinutes())}`; };
+function toast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.add('on'); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('on'),2200); }
+async function copyText(txt){
+  try{ await navigator.clipboard.writeText(txt); }
+  catch(e){ const ta=document.createElement('textarea'); ta.value=txt; ta.style.position='fixed'; ta.style.opacity='0';
+    document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); }
+  toast('✅ 已複製，可貼到 LINE 群組');
+}
+function shareApp(){
+  const data={ title:'C4 吃心絕對｜巴拿巴宣教募款市集', text:'12/12–12/13 11:00–19:00 大安森林公園 C4，油飯・養生茶・十二籃豆乾・肉桂捲，來支持宣教！', url:location.href.split('#')[0] };
+  if(navigator.share) navigator.share(data).catch(()=>{}); else copyText(`${data.text}\n${data.url}`);
+}
+
+/* =====================================================================
+ *  分頁
+ * ===================================================================== */
+function setTab(v){
+  S.tab=v; save();
+  document.querySelectorAll('.view').forEach(el=>el.classList.toggle('on', el.id==='v-'+v));
+  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on', b.dataset.v===v));
+  scrollTo({top:0});
+}
+$('#tabs').addEventListener('click',e=>{ const b=e.target.closest('button'); if(b) setTab(b.dataset.v); });
+
+/* =====================================================================
+ *  1. 親友導覽
+ * ===================================================================== */
+function renderGuide(){
+  $('#prodList').innerHTML = PRODUCTS.map(p=>`
+    <div class="prod"><div class="ic">${p.ic}</div>
+      <div style="flex:1"><div style="display:flex;justify-content:space-between;gap:8px">
+        <span class="nm">${esc(p.nm)}</span><span class="pr">${esc(p.pr)}</span></div>
+        <div class="ds">${esc(p.ds)}</div></div></div>`).join('');
+  $('#stallList').innerHTML = STALLS.map(s=>`
+    <div class="stall ${s.main?'main':''}"><div class="code">${s.code}</div>
+      <div><div style="font-weight:900">${esc(s.nm)} ${s.main?'<span class="pill red">本攤</span>':''}</div>
+      <div class="mini">${esc(s.ds)}</div></div></div>`).join('');
+}
+
+/* =====================================================================
+ *  2. 組員專區
+ * ===================================================================== */
+function renderLogin(){
+  const logged = !!S.me;
+  $('#loginCard').classList.toggle('hide', logged);
+  $('#teamBody').classList.toggle('hide', !logged);
+  $('#whoGrid').innerHTML = CONFIG.DEV_QUICK_SWITCH
+    ? MEMBERS.map(m=>`<button onclick="login('${m}')">${m.slice(1)}</button>`).join('') : '';
+  $('#quickHint').classList.toggle('hide', !CONFIG.DEV_QUICK_SWITCH);
+  if(logged) renderTeam();
+}
+function login(name){ S.me=name; save(); renderLogin(); toast(`嗨 ${name.slice(1)}，歡迎！`); }
+function logout(){ S.me=''; save(); renderLogin(); }
+
+// Gmail 登入（Google Identity Services）
+function initGSI(){
+  if(!CONFIG.GOOGLE_CLIENT_ID) return;
+  $('#gsiWrap').classList.remove('hide');
+  const sc=document.createElement('script'); sc.src='https://accounts.google.com/gsi/client'; sc.async=true;
+  sc.onload=()=>{
+    google.accounts.id.initialize({ client_id:CONFIG.GOOGLE_CLIENT_ID, callback:r=>{
+      try{
+        const p=JSON.parse(decodeURIComponent(escape(atob(r.credential.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')))));
+        const email=(p.email||'').toLowerCase();
+        const name=CONFIG.EMAILS[email];
+        if(name) return login(name);
+        if(!CONFIG.GAS_URL) return toast('此 Gmail 不在組員白名單：'+email);
+        fetch(CONFIG.GAS_URL+'?action=whoami&email='+encodeURIComponent(email)).then(r=>r.json())
+          .then(d=> d.ok&&d.name ? login(d.name) : toast('此 Gmail 不在組員白名單：'+email))
+          .catch(()=>toast('無法連線驗證，請改用快速切換'));
+      }catch(e){ toast('登入失敗，請改用快速切換'); }
+    }});
+    google.accounts.id.renderButton($('#gsiBtn'),{ theme:'outline', size:'large', text:'signin_with', locale:'zh-TW' });
+  };
+  document.head.appendChild(sc);
+}
+
+function myShifts(){
+  const out=[];
+  DAYS.forEach(d=>{
+    if(d.receive===S.me) out.push(`${d.label} 廠商送貨點收`);
+    d.shifts.forEach(s=>{ if(s.members.includes(S.me)) out.push(`${d.label} ${s.time}${s.acct===S.me?'（記帳）':''}`); });
+  });
+  return out;
+}
+function renderTeam(){
+  $('#meName').textContent = S.me;
+  const ms = myShifts();
+  const mine = S.items.filter(i=>i.carrier===S.me && !i.st.packed).length;
+  $('#meSummary').innerHTML = (ms.length? ms.map(t=>`<span class="pill" style="margin:2px 4px 2px 0">${esc(t)}</span>`).join('') : '<span class="mini">目前沒有排班</span>')
+    + (mine? `<div class="note red" style="margin-bottom:0">🎒 你還有 <b>${mine}</b> 項物資尚未裝箱</div>`:'');
+
+  $('#pinNotes').innerHTML = `
+    <div class="note"><b>👕 服裝</b>：12/12 <b>白色上衣</b>、12/13 <b>灰色上衣</b>（學院 T 或同色系）</div>
+    <div class="note"><b>🚚 進場</b>：公園內禁停，走 <b>5 號出入口（公車站旁）</b>臨停卸貨 → 推車進場；垃圾送 <b>4 號出入口</b>。</div>
+    <div class="note"><b>💰 收銀</b>：國政收錢、零錢盒放桌上；塑膠袋每個 $1；三班交接時點數，試吃/贈送/短少寫備註。</div>
+    <div class="note red"><b>🐿️ 週六收攤防松鼠 SOP</b>
+      <ul class="tight">
+        <li>佈置不用拆，帳篷門放下綁好（可問服務台）。</li>
+        <li><b>食物一律帶走</b>：豆乾→傳霞姊帶回；油飯→當晚帶離冷藏，不可常溫隔夜；養生茶→交廠商回收。</li>
+        <li>鍋具、推車收桌下地墊上，用紙箱蓋好。</li>
+        <li>個人物品用大袋子裝好放地墊上，<b>收攤記得帶走</b>。</li>
+      </ul></div>`;
+
+  $('#dayTabs').innerHTML = DAYS.map(d=>`<button class="${S.day===d.key?'on':''}" onclick="S.day='${d.key}';save();renderTeam()">${d.label}</button>`).join('');
+  const d = DAYS.find(x=>x.key===S.day) || DAYS[0];
+  const nameTag = m=> m===S.me ? `<span class="me">${esc(m)}</span>` : esc(m);
+  $('#shiftList').innerHTML = `
+    <div class="note" style="margin-top:0">👕 ${d.label}：<b>${d.dress}</b></div>
+    <div class="shift ${d.receive===S.me?'mine':''}"><div class="t">🚚 廠商送貨點收 ${d.receive===S.me?'<span class="pill red">我負責</span>':''}</div>
+      <div class="m">${nameTag(d.receive)}</div></div>` +
+    d.shifts.map(s=>{
+      const mine=s.members.includes(S.me);
+      const partners=s.members.filter(m=>m!==S.me);
+      return `<div class="shift ${mine?'mine':''}">
+        <div class="t">⏰ ${s.time} ${mine?'<span class="pill red">我的班</span>':''} ${s.acct===S.me?'<span class="pill green">我記帳</span>':''}</div>
+        <div class="m">${s.members.map(nameTag).join('、')}</div>
+        <div class="mini">記帳：${esc(s.acct)}${mine&&partners.length?`｜同班搭檔：${partners.map(esc).join('、')}`:''}</div>
+      </div>`;
+    }).join('');
+  renderItems();
+}
+
+/* ---------- 物資 ---------- */
+const isXfer = i=> i.owner && i.carrier && i.owner!==i.carrier && i.owner!=='待認領' && i.carrier!=='待認領';
+const stageApplies = (i,k)=> k!=='handover' || isXfer(i);
+const isDone = i=> STAGES.every(s=>!stageApplies(i,s.k) || i.st[s.k]);
+const needsAttention = i=> !i.st.packed || i.owner==='待認領' || i.carrier==='待認領' || (isXfer(i)&&!i.st.handover);
+
+const FILTERS = [
+  { k:'related', t:'與我相關', f:i=>i.owner===S.me||i.carrier===S.me },
+  { k:'carry',   t:'僅看我須攜帶', f:i=>i.carrier===S.me },
+  { k:'all',     t:'全部物資', f:()=>true },
+  { k:'todo',    t:'未完成項目', f:i=>!isDone(i) },
+];
+function renderItems(){
+  const live = S.items.filter(i=>!S.deleted[i.id]);
+  const done = live.filter(isDone).length;
+  $('#progBar').style.width = live.length? (done/live.length*100)+'%' : '0';
+  $('#progText').textContent = `全部 ${live.length} 項，已完成 ${done} 項｜待認領 ${live.filter(i=>i.owner==='待認領'||i.carrier==='待認領').length} 項`;
+  $('#filters').innerHTML = FILTERS.map(f=>{
+    const n=live.filter(f.f).length;
+    return `<button class="${S.filter===f.k?'on':''}" onclick="S.filter='${f.k}';save();renderItems()">${f.t} ${n}</button>`;
+  }).join('');
+  const F = FILTERS.find(f=>f.k===S.filter)||FILTERS[0];
+  const list = live.filter(F.f).sort((a,b)=>isDone(a)-isDone(b));
+  $('#itemList').innerHTML = list.length ? list.map(itemHTML).join('') : '<div class="empty">🎉 這個篩選目前沒有項目</div>';
+}
+function itemHTML(i){
+  const x=isXfer(i);
+  const steps=STAGES.map(s=>{
+    const ap=stageApplies(i,s.k);
+    return `<button class="${i.st[s.k]&&ap?'ok':''}" ${ap?'':'disabled'} onclick="toggleStage('${i.id}','${s.k}')">
+      <span class="n">${i.st[s.k]&&ap?'✔':(ap?'○':'—')}</span>${s.t.replace('\n','<br>')}</button>`;
+  }).join('');
+  const opts=PEOPLE.map(p=>`<option ${p===i.carrier?'selected':''}>${p}</option>`).join('');
+  const unclaimed = i.owner==='待認領'||i.carrier==='待認領';
+  return `<div class="item ${isDone(i)?'done':''} ${unclaimed?'alert':''}">
+    <div class="hd"><div>
+      <div class="nm">${esc(i.name)} ${i.qty?`<span class="pill gray">${esc(i.qty)}</span>`:''}</div>
+      <div class="meta">原認領：<b>${esc(i.owner)}</b>${i.note?`｜${esc(i.note)}`:''}</div>
+      ${x?`<span class="xfer">[轉交由 ${esc(i.carrier)} 代帶]</span>`:''}
+      ${unclaimed?'<span class="pill red" style="margin-top:6px">⚠ 待認領</span>':''}
+    </div><button class="btn sm ghost" onclick="openItem('${i.id}')">編輯</button></div>
+    <div class="row2"><div><label class="f" style="margin-top:0">實際攜帶人</label>
+      <select onchange="setCarrier('${i.id}',this.value)">${opts}</select></div>
+      <div class="mini" style="align-self:end;padding-bottom:6px">${i.updatedBy?`最後更新：${esc(i.updatedBy)} ${stamp(i.updatedAt)}`:''}</div></div>
+    <div class="steps">${steps}</div></div>`;
+}
+function touch(i){ i.updatedAt=now(); i.updatedBy=S.me||'訪客'; save(); pushRow('物資清點表', itemToRow(i)); }
+function toggleStage(id,k){
+  const i=S.items.find(x=>x.id===id); if(!i) return;
+  i.st[k]=!i.st[k]; touch(i); renderTeam();
+}
+function setCarrier(id,v){
+  const i=S.items.find(x=>x.id===id); if(!i) return;
+  i.carrier=v; if(!isXfer(i)) i.st.handover=false; touch(i); renderTeam();
+  toast(isXfer(i)?`已改為 ${v} 代帶`:'已更新攜帶人');
+}
+const itemDlg=$('#itemDlg');
+function fillPeople(sel,val){ sel.innerHTML=PEOPLE.map(p=>`<option ${p===val?'selected':''}>${p}</option>`).join(''); }
+function openItem(id){
+  const i = id ? S.items.find(x=>x.id===id) : null;
+  $('#itemDlgTitle').textContent = i?'編輯物資':'新增物資';
+  $('#fId').value=i?i.id:''; $('#fName').value=i?i.name:''; $('#fQty').value=i?i.qty:''; $('#fNote').value=i?i.note:'';
+  fillPeople($('#fOwner'), i?i.owner:(S.me||'待認領')); fillPeople($('#fCarrier'), i?i.carrier:(S.me||'待認領'));
+  $('#fDel').classList.toggle('hide',!i);
+  itemDlg.showModal();
+}
+function saveItem(e){
+  e.preventDefault();
+  const id=$('#fId').value; const name=$('#fName').value.trim(); if(!name) return;
+  let i = id ? S.items.find(x=>x.id===id) : null;
+  if(!i){ i={ id:'u'+now().toString(36)+Math.random().toString(36).slice(2,6), st:{handover:false,packed:false,arrived:false,returned:false} }; S.items.push(i); }
+  Object.assign(i,{ name, qty:$('#fQty').value.trim(), owner:$('#fOwner').value, carrier:$('#fCarrier').value, note:$('#fNote').value.trim() });
+  if(!isXfer(i)) i.st.handover=false;
+  touch(i); itemDlg.close(); renderTeam(); toast('✅ 已儲存');
+}
+function delItem(){
+  const id=$('#fId').value; const i=S.items.find(x=>x.id===id); if(!i) return;
+  if(!confirm(`確定刪除「${i.name}」？`)) return;
+  S.deleted[id]=now(); i.updatedAt=now(); i.updatedBy=S.me; save();
+  pushRow('物資清點表', {...itemToRow(i), 已刪除:true});
+  itemDlg.close(); renderTeam(); toast('已刪除');
+}
+function copyPending(){
+  const live=S.items.filter(i=>!S.deleted[i.id] && needsAttention(i));
+  if(!live.length) return toast('🎉 全部都裝箱確認了！');
+  const byCarrier={};
+  live.forEach(i=>{ (byCarrier[i.carrier]=byCarrier[i.carrier]||[]).push(i); });
+  let t=`【C4 吃心絕對｜未裝箱／待確認清單】${stamp(now())}\n`;
+  Object.keys(byCarrier).sort((a,b)=>PEOPLE.indexOf(a)-PEOPLE.indexOf(b)).forEach(c=>{
+    t+=`\n👤 ${c}\n`;
+    byCarrier[c].forEach(i=>{
+      const flags=[];
+      if(i.owner==='待認領'||i.carrier==='待認領') flags.push('⚠待認領');
+      if(isXfer(i)) flags.push(`轉交自${i.owner}${i.st.handover?'':'・未交接'}`);
+      if(!i.st.packed) flags.push('未裝箱');
+      t+=`☐ ${i.name}${i.qty?`（${i.qty}）`:''}｜${flags.join('・')}\n`;
+    });
+  });
+  t+=`\n共 ${live.length} 項，請各自確認後回報 🙏`;
+  copyText(t);
+}
+
+/* =====================================================================
+ *  3. 廠商確認
+ * ===================================================================== */
+const dayLabel = k=> (DAYS.find(d=>d.key===k)||{}).label || k;
+function curVendor(){ return VENDORS.find(v=>v.id===S.vendor)||VENDORS[0]; }
+function renderVendor(){
+  $('#vendorTabs').innerHTML = VENDORS.map(v=>`<button class="${S.vendor===v.id?'on':''}" onclick="S.vendor='${v.id}';save();renderVendor()">${v.title}－${v.name}</button>`).join('');
+  const v=curVendor(), vs=S.vstate[v.id];
+  const nDone=v.checks.filter((_,i)=>vs.checks[i]).length;
+  $('#vendorSub').textContent = `目前檢視：${v.title}（${v.name}）｜配合事項 ${nDone}/${v.checks.length} 已勾選`;
+  $('#vChecks').innerHTML = v.checks.map((c,i)=>`
+    <div class="chk ${vs.checks[i]?'on':''}" onclick="vToggle(${i})"><div class="box">${vs.checks[i]?'✓':''}</div><div class="tx">${esc(c)}</div></div>`).join('');
+  let html='';
+  DAYS.forEach(d=>{
+    const rows=vs.lines.filter(l=>l.day===d.key); if(!rows.length) return;
+    const sub=rows.reduce((a,l)=>a+(Number(l.qty)||0)*(Number(l.price)||0),0);
+    html+=`<h3>📅 ${d.label}</h3><table class="q"><thead><tr><th>品項</th><th>數量</th><th>單價</th><th style="text-align:right">小計</th></tr></thead><tbody>`+
+      rows.map(l=>`<tr><td>${esc(l.item)}<div class="mini">${esc(l.unit)}</div></td>
+        <td><input class="w-qty" type="number" inputmode="numeric" min="0" value="${esc(l.qty)}" onchange="vSet('${l.key}','qty',this.value)"></td>
+        <td><input class="w-price" type="number" inputmode="decimal" min="0" placeholder="填" value="${esc(l.price)}" onchange="vSet('${l.key}','price',this.value)"></td>
+        <td class="num">${l.price===''?'<span class="mini">待填</span>':money((Number(l.qty)||0)*(Number(l.price)||0))}</td></tr>`).join('')+
+      `<tr><td colspan="3" style="text-align:right;font-weight:800">${d.label} 小計</td><td class="num">${money(sub)}</td></tr></tbody></table>`;
+  });
+  $('#vLines').innerHTML=html;
+  $('#vTotal').textContent=money(vTotal(vs));
+  $('#vNote').value=vs.note||'';
+  $('#vSigned').innerHTML = vs.confirmedAt ? `<div class="signed">✔ ${esc(v.name)} 已確認無誤｜${esc(vs.confirmedAt)}</div>` : '<div class="mini" style="margin-top:8px">尚未確認</div>';
+}
+const vTotal = vs=> vs.lines.reduce((a,l)=>a+(Number(l.qty)||0)*(Number(l.price)||0),0);
+function vTouch(){ const v=curVendor(), vs=S.vstate[v.id]; vs.updatedAt=now(); save(); pushVendor(v.id); }
+function vToggle(i){ const vs=S.vstate[S.vendor]; vs.checks[i]=!vs.checks[i]; vTouch(); renderVendor(); }
+function vSet(key,f,val){
+  const vs=S.vstate[S.vendor]; const l=vs.lines.find(x=>x.key===key); if(!l) return;
+  l[f] = val==='' ? '' : Math.max(0, Number(val)||0);
+  if(vs.confirmedAt){ vs.confirmedAt=''; toast('數量/單價有變動，請重新確認'); }
+  vTouch(); renderVendor();
+}
+$('#vNote').addEventListener('change',e=>{ S.vstate[S.vendor].note=e.target.value; vTouch(); });
+function vendorConfirm(){
+  const v=curVendor(), vs=S.vstate[v.id];
+  vs.note=$('#vNote').value;
+  const left=v.checks.length-v.checks.filter((_,i)=>vs.checks[i]).length;
+  if(left && !confirm(`還有 ${left} 項配合事項未勾選，仍要確認嗎？`)) return;
+  const d=new Date(); const p=n=>String(n).padStart(2,'0');
+  vs.confirmedAt=`${d.getFullYear()}/${p(d.getMonth()+1)}/${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
+  vTouch(); renderVendor(); toast('✅ 已寫入確認時間');
+}
+function copyVendor(){
+  const v=curVendor(), vs=S.vstate[v.id];
+  vs.note=$('#vNote').value; save();
+  let t=`【C4 吃心絕對｜${v.title}（${v.name}）確認明細】\n`;
+  DAYS.forEach(d=>{
+    const rows=vs.lines.filter(l=>l.day===d.key); if(!rows.length) return;
+    t+=`\n📅 ${d.label}\n`;
+    rows.forEach(l=>{ t+=`・${l.item}：${l.qty} ${l.unit}${l.price!==''?` × ${money(l.price)} = ${money(l.qty*l.price)}`:''}\n`; });
+  });
+  if(vs.lines.some(l=>l.price!=='')) t+=`\n💰 總金額：${money(vTotal(vs))}\n`;
+  t+=`\n✅ 配合事項\n`+v.checks.map((c,i)=>`${vs.checks[i]?'☑':'☐'} ${c}`).join('\n');
+  if(vs.note) t+=`\n\n📝 備註：${vs.note}`;
+  t+= vs.confirmedAt ? `\n\n✔ 廠商已確認：${vs.confirmedAt}` : `\n\n（尚未確認）`;
+  copyText(t);
+}
+
+/* =====================================================================
+ *  Google Apps Script 同步（GAS_URL 有設才啟用）
+ * ===================================================================== */
+function itemToRow(i){
+  return { id:i.id, 品名:i.name, 數量:i.qty, 原認領人:i.owner, 實際攜帶人:i.carrier,
+    已交接:!!i.st.handover, 已裝箱:!!i.st.packed, 已抵達:!!i.st.arrived, 已帶回:!!i.st.returned,
+    備註:i.note, 更新時間:i.updatedAt, 更新者:i.updatedBy, 已刪除:!!S.deleted[i.id] };
+}
+function rowToItem(r){
+  const b=v=> v===true || v==='TRUE' || v==='true';
+  return { id:String(r.id), name:r.品名, qty:String(r.數量??''), owner:r.原認領人||'待認領', carrier:r.實際攜帶人||'待認領',
+    note:String(r.備註??''), st:{handover:b(r.已交接),packed:b(r.已裝箱),arrived:b(r.已抵達),returned:b(r.已帶回)},
+    updatedAt:Number(r.更新時間)||0, updatedBy:r.更新者||'', _del:b(r.已刪除) };
+}
+function setBadge(t){ $('#syncBadge').textContent=t; }
+async function gas(payload){
+  const res = await fetch(CONFIG.GAS_URL,{ method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify(payload) });
+  return res.json();
+}
+async function pushRow(sheet,row){
+  if(!CONFIG.GAS_URL) return;
+  try{ setBadge('⏳ 同步中'); await gas({ action:'upsert', sheet, key:'id', row }); setBadge('☁️ 已同步'); }
+  catch(e){ setBadge('⚠️ 離線'); }
+}
+function pushVendor(id){
+  if(!CONFIG.GAS_URL) return;
+  const vs=S.vstate[id];
+  const rows=vs.lines.map(l=>({ id:`${id}:${l.key}`, 廠商:id, 類型:'品項', 日期:l.day, 品項:l.item, 數量:l.qty, 單位:l.unit, 單價:l.price,
+    小計:l.price===''?'':(Number(l.qty)||0)*(Number(l.price)||0), 更新時間:vs.updatedAt }));
+  rows.push({ id:`${id}:meta`, 廠商:id, 類型:'簽核', 勾選:JSON.stringify(vs.checks), 確認時間:vs.confirmedAt, 備註:vs.note, 總金額:vTotal(vs), 更新時間:vs.updatedAt });
+  setBadge('⏳ 同步中');
+  gas({ action:'upsertMany', sheet:'廠商確認單', key:'id', rows }).then(()=>setBadge('☁️ 已同步')).catch(()=>setBadge('⚠️ 離線'));
+}
+async function pull(){
+  if(!CONFIG.GAS_URL) return;
+  try{
+    const res = await fetch(CONFIG.GAS_URL+'?action=all&t='+now());
+    const data = await res.json(); if(!data.ok) throw 0;
+    // 物資：逐筆比較更新時間，較新者勝
+    (data.物資清點表||[]).forEach(r=>{
+      if(!r.id) return; const ri=rowToItem(r); const li=S.items.find(x=>x.id===ri.id);
+      if(!li){ if(!ri._del){ delete ri._del; S.items.push(ri);} return; }
+      if(ri.updatedAt>(li.updatedAt||0)){ const del=ri._del; delete ri._del; Object.assign(li,ri); if(del) S.deleted[li.id]=ri.updatedAt; }
+    });
+    // 廠商
+    const vrows=data.廠商確認單||[];
+    VENDORS.forEach(v=>{
+      const meta=vrows.find(r=>r.id===`${v.id}:meta`); const vs=S.vstate[v.id];
+      if(meta && Number(meta.更新時間)>(vs.updatedAt||0)){
+        try{ vs.checks=JSON.parse(meta.勾選||'{}'); }catch(e){}
+        vs.confirmedAt=meta.確認時間||''; vs.note=meta.備註||''; vs.updatedAt=Number(meta.更新時間);
+        vs.lines.forEach(l=>{ const r=vrows.find(x=>x.id===`${v.id}:${l.key}`); if(r){ l.qty=Number(r.數量)||0; l.price=r.單價===''?'':Number(r.單價); } });
+      }
+    });
+    save(); setBadge('☁️ 已同步');
+    if(S.me && !itemDlg.open) renderTeam();
+    if(document.activeElement?.tagName!=='INPUT' && document.activeElement?.tagName!=='TEXTAREA') renderVendor();
+  }catch(e){ setBadge('⚠️ 離線'); }
+}
+
+/* =====================================================================
+ *  啟動
+ * ===================================================================== */
+(function boot(){
+  const q=new URLSearchParams(location.search);
+  if(q.get('v')) S.tab=q.get('v');                         // ?v=vendor 直接開廠商頁
+  if(q.get('vendor') && VENDORS.some(v=>v.id===q.get('vendor'))){ S.vendor=q.get('vendor'); S.tab='vendor'; }
+  renderGuide(); renderLogin(); renderVendor(); setTab(S.tab); initGSI();
+  if(CONFIG.GAS_URL){ setBadge('☁️ 連線中'); pull(); setInterval(pull, CONFIG.SYNC_INTERVAL_MS);
+    addEventListener('online', pull); document.addEventListener('visibilitychange',()=>{ if(!document.hidden) pull(); }); }
+  if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
+})();
+</script>
+</body>
+</html>
