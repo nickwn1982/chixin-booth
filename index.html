@@ -204,6 +204,14 @@ dialog .db{padding:12px 16px 16px}
 
 <!-- ================= 2. 組員專區 ================= -->
 <section class="view" id="v-team">
+  <div class="card lock" id="teamLock">
+    <h2>🔐 組員通關碼</h2>
+    <p class="mini">請輸入組長在 LINE 群組公布的組員通關碼。</p>
+    <form onsubmit="event.preventDefault();unlock(this.code.value,'team')">
+      <input name="code" type="password" inputmode="numeric" autocomplete="off" placeholder="6 位數通關碼" required>
+      <button class="btn" style="margin-top:10px">解鎖組員專區</button>
+    </form>
+  </div>
   <!-- 登入 -->
   <div class="card" id="loginCard">
     <h2>👋 組員登入</h2>
@@ -220,7 +228,7 @@ dialog .db{padding:12px 16px 16px}
     <div class="card">
       <div class="me-bar">
         <div><div class="mini">目前身分</div><div class="nm" id="meName"></div></div>
-        <button class="btn sm ghost" onclick="logout()">切換身分</button>
+        <div style="display:flex;gap:6px"><button class="btn sm ghost" onclick="logout()">切換身分</button><button class="btn sm ghost" onclick="lockApp()">🔒</button></div>
       </div>
       <div id="meSummary" style="margin-top:8px"></div>
     </div>
@@ -283,6 +291,15 @@ dialog .db{padding:12px 16px 16px}
 
 <!-- ================= 3. 廠商確認 ================= -->
 <section class="view" id="v-vendor">
+  <div class="card lock" id="vendorLock">
+    <h2>🔐 廠商通關碼</h2>
+    <p class="mini">請輸入吃心絕對窗口提供的廠商通關碼。</p>
+    <form onsubmit="event.preventDefault();unlock(this.code.value,'vendor')">
+      <input name="code" type="password" inputmode="numeric" autocomplete="off" placeholder="6 位數通關碼" required>
+      <button class="btn green" style="margin-top:10px">進入廠商確認</button>
+    </form>
+  </div>
+  <div id="vendorBody">
   <div class="card">
     <h2>🤝 廠商確認專區</h2>
     <div class="daytabs" id="vendorTabs"></div>
@@ -307,6 +324,8 @@ dialog .db{padding:12px 16px 16px}
       <button class="btn green" onclick="vendorConfirm()">✔ 確認無誤</button>
       <button class="btn gold" onclick="copyVendor()">📋 複製明細</button>
     </div>
+    <button class="btn sm ghost" style="margin-top:10px;width:100%" onclick="lockApp()">🔒 登出廠商專區</button>
+  </div>
   </div>
 </section>
 </main>
@@ -410,7 +429,7 @@ const DEFAULT_ITEMS = [
 
 // 補登資料（2026/12/10 傳霞姊交付物資＋照片、Amanda＝楊雯祺）：只覆蓋這個時間點之前的舊資料
 const MIG_TS = 1796890000000;
-const PATCHES = [{"id": "d1", "name": "零用金（硬幣＋百元鈔）", "qty": "共 $9,000", "owner": "吳雨儂", "carrier": "溫國政", "note": "50元硬幣×100=$5,000、10元硬幣×100×2包=$2,000、信封「零用金 for 園遊券」100元×20張=$2,000", "st": {"handover": true, "packed": false, "arrived": false, "returned": false}, "photos": [{"id": "1IzpvHERB40mDrTmwtqRPteJ-g_ExU_TT", "name": "1210_零用金硬幣與百元鈔信封.jpg", "mime": "image/jpeg"}]}, {"id": "d2", "name": "Igloo 輪式冰桶（38qt）＋紙箱", "qty": "1 組", "owner": "王傳霞", "carrier": "溫國政", "note": "傳霞姊交付", "st": {"handover": true, "packed": false, "arrived": false, "returned": false}, "photos": [{"id": "1Xi_sHGj_R0Iva_QVSgTTBEJ0-aX3paAv", "name": "1210_冰桶與紙箱.jpg", "mime": "image/jpeg"}]}, {"id": "d4", "name": "牛仔布圍裙＋斜背小包（放大鈔）", "qty": "1 組", "owner": "呂衣綵", "carrier": "溫國政", "note": "國政收銀用；另有綠色圍裙可備用", "st": {"handover": true, "packed": false, "arrived": false, "returned": false}, "photos": [{"id": "17m7erj8q_jjUMi-9jwmqakh32IUP4HFk", "name": "1210_牛仔布圍裙_國政試穿.jpg", "mime": "image/jpeg"}, {"id": "1ZXbHketToXriYGI513W0PpqYmbNB1owm", "name": "1210_牛仔布圍裙與斜背小包.jpg", "mime": "image/jpeg"}, {"id": "1p4QCazuCuFD8oFarDMsPXXsITez9313E", "name": "1210_綠色圍裙.jpg", "mime": "image/jpeg"}]}, {"id": "d6", "name": "大帆布（熊好呷油飯主視覺）", "qty": "1 張", "owner": "王傳霞", "carrier": "溫國政", "note": "掛攤位後方，不放桌前", "st": {"handover": true, "packed": false, "arrived": false, "returned": false}, "photos": [{"id": "1jhsL6jDRSMDuJnT9t-IG56kWnmm0vjoj", "name": "1210_大帆布_1.jpg", "mime": "image/jpeg"}, {"id": "1bm_4P4D9vQ6hO1pf2icg84htO_jnxkOw", "name": "1210_大帆布_2.jpg", "mime": "image/jpeg"}]}, {"id": "d7", "name": "串燈", "qty": "2 組（電池暖白、USB 彩色）", "owner": "房惠純", "carrier": "溫國政", "note": "電池款需 3 顆 AA；USB 款需電源", "st": {"handover": true, "packed": false, "arrived": false, "returned": false}, "photos": [{"id": "1Q8JZC87m-c5OvPcxVoXMnA38IXjJVEP_", "name": "1210_串燈_電池款.mp4", "mime": "video/mp4"}, {"id": "142qz5JSNPW9LRak2H0POcRR2SpOETPLK", "name": "1210_串燈_USB彩色款.mp4", "mime": "video/mp4"}]}, {"id": "d9", "name": "垃圾袋", "qty": "黑色大袋＋粉紅捲", "owner": "李玉雯", "carrier": "溫國政", "note": "垃圾運至 4 號出入口", "st": {"handover": true, "packed": false, "arrived": false, "returned": false}, "photos": [{"id": "1VdI7qJwF5cbYKxlJCc2E1lCBJN84lDCf", "name": "1210_垃圾袋.jpg", "mime": "image/jpeg"}]}, {"id": "d10", "name": "地墊", "qty": "", "owner": "楊雯祺", "carrier": "楊雯祺", "note": "鍋具/推車/個人物品放上面", "st": {"handover": false, "packed": false, "arrived": false, "returned": false}, "photos": []}, {"id": "d11", "name": "手套・口罩・清潔用品・牙籤", "qty": "", "owner": "楊雯祺", "carrier": "楊雯祺", "note": "雯祺（Amanda）採買", "st": {"handover": false, "packed": false, "arrived": false, "returned": false}, "photos": []}, {"id": "d12", "name": "當日手寫銷售結算表（早/午/晚 ×2 天）", "qty": "6 份", "owner": "楊雯祺", "carrier": "溫國政", "note": "交接時點數；試吃/贈送/報廢寫備註", "st": {"handover": true, "packed": false, "arrived": false, "returned": false}, "photos": [{"id": "1fx964hzd6nkNypKIv7aLeromD7PLFzgN", "name": "1210_當日手寫銷售結算表.jpg", "mime": "image/jpeg"}]}, {"id": "d13", "name": "紅白塑膠袋（滿天星 半斤／1斤）", "qty": "2 包", "owner": "王傳霞", "carrier": "溫國政", "note": "每個收 1 元", "st": {"handover": true, "packed": false, "arrived": false, "returned": false}, "photos": [{"id": "1uJea9aGOv7SIXLxpgPgBhDtYMjbP3L9L", "name": "1210_紅白塑膠袋_半斤.jpg", "mime": "image/jpeg"}, {"id": "1a6TjD0BrpN0sg1Ipi3IYV6v7PL5_HHiD", "name": "1210_紅白塑膠袋_1斤.jpg", "mime": "image/jpeg"}]}, {"id": "p1", "name": "藤編籃＋布巾", "qty": "1 組", "owner": "王傳霞", "carrier": "溫國政", "note": "傳霞姊交付", "st": {"handover": true, "packed": false, "arrived": false, "returned": false}, "photos": [{"id": "1k5G3tnE618OIrAVQ7zMAcqzrDkrtm2TB", "name": "1210_藤編籃與布巾.jpg", "mime": "image/jpeg"}]}, {"id": "p2", "name": "白色橢圓瓷盤", "qty": "1 個", "owner": "王傳霞", "carrier": "溫國政", "note": "傳霞姊交付", "st": {"handover": true, "packed": false, "arrived": false, "returned": false}, "photos": [{"id": "1IOUq-QbUaag2KA6rdTlg9QYZNOtnsupB", "name": "1210_白色橢圓瓷盤.jpg", "mime": "image/jpeg"}]}, {"id": "p3", "name": "四格分隔收納盒（內有別針、S 掛勾）", "qty": "1 個", "owner": "王傳霞", "carrier": "溫國政", "note": "傳霞姊交付", "st": {"handover": true, "packed": false, "arrived": false, "returned": false}, "photos": [{"id": "11LZ9OTt4dyGOPkNZA2Y7We-x_UaBqR7T", "name": "1210_四格分隔收納盒.jpg", "mime": "image/jpeg"}]}, {"id": "p4", "name": "透明保鮮盒", "qty": "1 個", "owner": "王傳霞", "carrier": "溫國政", "note": "傳霞姊交付", "st": {"handover": true, "packed": false, "arrived": false, "returned": false}, "photos": [{"id": "1RWDzwDt0JiLZvpjtLHTZpGerVO7Fjn0d", "name": "1210_透明保鮮盒.jpg", "mime": "image/jpeg"}]}, {"id": "p5", "name": "竹托盤", "qty": "1 個", "owner": "王傳霞", "carrier": "溫國政", "note": "傳霞姊交付", "st": {"handover": true, "packed": false, "arrived": false, "returned": false}, "photos": [{"id": "1BtjsK8B1T2OLO1IJTZljE_JFWQsuFsjh", "name": "1210_竹托盤.jpg", "mime": "image/jpeg"}]}, {"id": "p6", "name": "園遊券兌換表（附件1）＋黏貼表（附件2）", "qty": "1 套", "owner": "王傳霞", "carrier": "溫國政", "note": "12/16（三）前繳交給漢堡", "st": {"handover": true, "packed": false, "arrived": false, "returned": false}, "photos": [{"id": "1AC3bTqUdkcUrmLmh_QoS4uRmYONa87pF", "name": "1210_園遊券兌換表與黏貼表.jpg", "mime": "image/jpeg"}]}];
+const PATCHES = [];   // 補登資料已寫入雲端，登入後自動同步（不放在公開原始碼）
 function applyPatches(items){
   PATCHES.forEach(p=>{
     const copy=JSON.parse(JSON.stringify(p));
@@ -469,6 +488,7 @@ function load(){
   s.day = s.day || '1212';
   s.filter = s.filter || 'related';
   s.vendor = s.vendor || 'yantong';
+  s.auth = s.auth || { code:'', role:'' };
   s.items = Array.isArray(s.items) ? s.items : JSON.parse(JSON.stringify(DEFAULT_ITEMS));
   applyPatches(s.items);
   s.deleted = s.deleted || {};
@@ -533,7 +553,32 @@ function renderGuide(){
 /* =====================================================================
  *  2. 組員專區
  * ===================================================================== */
+const isTeam = ()=> S.auth.role==='team';
+const canVendor = ()=> S.auth.role==='team' || S.auth.role==='vendor';
+function renderLocks(){
+  $('#teamLock').classList.toggle('hide', isTeam());
+  $('#vendorLock').classList.toggle('hide', canVendor());
+  $('#vendorBody').classList.toggle('hide', !canVendor());
+}
+async function unlock(code,want){
+  code=String(code||'').trim(); if(!code) return;
+  if(!CONFIG.GAS_URL) return toast('尚未設定雲端，無法驗證');
+  try{
+    toast('⏳ 驗證中…');
+    const d=await (await fetch(CONFIG.GAS_URL+'?action=auth&code='+encodeURIComponent(code))).json();
+    if(!d.ok) return toast('❌ 通關碼不正確');
+    if(want==='team' && d.role!=='team') return toast('這是廠商通關碼，請到「廠商確認」分頁使用');
+    S.auth={ code, role:d.role }; save();
+    renderLocks(); renderLogin(); renderVendor(); toast('🔓 已解鎖'); pull();
+  }catch(e){ toast('📴 需要網路才能驗證通關碼'); }
+}
+function lockApp(){
+  if(!confirm('登出並鎖定？這支手機的打勾紀錄會保留。')) return;
+  S.auth={code:'',role:''}; S.me=''; save(); renderLocks(); renderLogin(); toast('🔒 已鎖定');
+}
 function renderLogin(){
+  renderLocks();
+  if(!isTeam()){ $('#loginCard').classList.add('hide'); $('#teamBody').classList.add('hide'); return; }
   const logged = !!S.me;
   $('#loginCard').classList.toggle('hide', logged);
   $('#teamBody').classList.toggle('hide', !logged);
@@ -881,16 +926,19 @@ function rowToItem(r){
 }
 function setBadge(t){ $('#syncBadge').textContent=t; }
 async function gas(payload){
-  const res = await fetch(CONFIG.GAS_URL,{ method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify(payload) });
-  return res.json();
+  if(!S.auth.code) throw new Error('locked');
+  const res = await fetch(CONFIG.GAS_URL,{ method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify({...payload, code:S.auth.code}) });
+  const d = await res.json();
+  if(d && d.error==='auth') authExpired();
+  return d;
 }
 async function pushRow(sheet,row){
-  if(!CONFIG.GAS_URL) return;
+  if(!CONFIG.GAS_URL || !S.auth.code) return;
   try{ setBadge('⏳ 同步中'); await gas({ action:'upsert', sheet, key:'id', row }); setBadge('☁️ 已同步'); }
   catch(e){ setBadge('⚠️ 離線'); }
 }
 function pushVendor(id){
-  if(!CONFIG.GAS_URL) return;
+  if(!CONFIG.GAS_URL || !S.auth.code) return;
   const vs=S.vstate[id];
   const rows=vs.lines.map(l=>({ id:`${id}:${l.key}`, 廠商:id, 類型:'品項', 日期:l.day, 品項:l.item, 數量:l.qty, 單位:l.unit, 單價:l.price,
     小計:l.price===''?'':(Number(l.qty)||0)*(Number(l.price)||0), 更新時間:vs.updatedAt }));
@@ -898,11 +946,14 @@ function pushVendor(id){
   setBadge('⏳ 同步中');
   gas({ action:'upsertMany', sheet:'廠商確認單', key:'id', rows }).then(()=>setBadge('☁️ 已同步')).catch(()=>setBadge('⚠️ 離線'));
 }
+function authExpired(){ S.auth={code:'',role:''}; save(); renderLocks(); renderLogin(); toast('通關碼已更換，請重新輸入'); }
 async function pull(){
-  if(!CONFIG.GAS_URL) return;
+  if(!CONFIG.GAS_URL || !S.auth.code) return;
   try{
-    const res = await fetch(CONFIG.GAS_URL+'?action=all&t='+now());
-    const data = await res.json(); if(!data.ok) throw 0;
+    const res = await fetch(CONFIG.GAS_URL+'?action=all&code='+encodeURIComponent(S.auth.code)+'&t='+now());
+    const data = await res.json();
+    if(data.error==='auth') return authExpired();
+    if(!data.ok) throw 0;
     // 物資：逐筆比較更新時間，較新者勝
     (data.物資清點表||[]).forEach(r=>{
       if(!r.id) return; const ri=rowToItem(r); const li=S.items.find(x=>x.id===ri.id);
@@ -916,7 +967,7 @@ async function pull(){
     });
     // 雲端還沒有的本機物資（含預設清單）一次補上，讓試算表有完整清單
     const remoteIds=new Set((data.物資清點表||[]).map(r=>String(r.id)));
-    const missing=S.items.filter(i=>!remoteIds.has(i.id)).map(itemToRow);
+    const missing=data.物資清點表 ? S.items.filter(i=>!remoteIds.has(i.id)).map(itemToRow) : [];
     if(missing.length) gas({ action:'upsertMany', sheet:'物資清點表', key:'id', rows:missing }).catch(()=>{});
     // 廠商
     const vrows=data.廠商確認單||[];
@@ -928,7 +979,7 @@ async function pull(){
         vs.lines.forEach(l=>{ const r=vrows.find(x=>x.id===`${v.id}:${l.key}`); if(r){ l.qty=Number(r.數量)||0; l.price=r.單價===''?'':Number(r.單價); } });
       }
     });
-    save(); setBadge('☁️ 已同步'); retryPending();
+    save(); setBadge('☁️ 已同步'); if(isTeam()) retryPending();
     if(S.me && !itemDlg.open) renderTeam();
     if(document.activeElement?.tagName!=='INPUT' && document.activeElement?.tagName!=='TEXTAREA') renderVendor();
   }catch(e){ setBadge('⚠️ 離線'); }
@@ -941,7 +992,7 @@ async function pull(){
   const q=new URLSearchParams(location.search);
   if(q.get('v')) S.tab=q.get('v');                         // ?v=vendor 直接開廠商頁
   if(q.get('vendor') && VENDORS.some(v=>v.id===q.get('vendor'))){ S.vendor=q.get('vendor'); S.tab='vendor'; }
-  renderGuide(); renderLogin(); renderVendor(); setTab(S.tab); initGSI();
+  renderGuide(); renderLogin(); renderVendor(); renderLocks(); setTab(S.tab); initGSI();
   if(CONFIG.GAS_URL){ setBadge('☁️ 連線中'); pull(); setInterval(pull, CONFIG.SYNC_INTERVAL_MS);
     addEventListener('online', pull); document.addEventListener('visibilitychange',()=>{ if(!document.hidden) pull(); }); }
   if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
