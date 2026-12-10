@@ -2,7 +2,8 @@
  * C4 吃心絕對 美食攤位 APP － Google Apps Script 後端
  *
  * 部署：
- * 1. 建立一份 Google Sheet → 擴充功能 → Apps Script，貼上本檔
+ * 1. 建立一份 Google Sheet，把 ID 填入 SHEET_ID；到 script.google.com 新專案貼上本檔
+ *    （或直接在試算表 擴充功能 → Apps Script 貼上，SHEET_ID 留空）
  * 2. 執行一次 setupSheets()（授權後自動建立 4 張工作表與欄位）
  * 3. 部署 → 新增部署作業 → 類型「網頁應用程式」
  *    執行身分：我｜存取權：任何人 → 取得 /exec 網址
@@ -16,6 +17,10 @@
  *   （前端用 text/plain 送出，避免 CORS 預檢）
  */
 
+// 綁定的試算表（獨立專案用 ID 開啟；若改貼在試算表的 Apps Script 內，可留空自動用目前試算表）
+const SHEET_ID = '1kiSJ9qaq7BAIR-Oe6XmE_7OOTAM6kdQPjgsYIkDqof8';
+function ss_() { return SHEET_ID ? SpreadsheetApp.openById(SHEET_ID) : SpreadsheetApp.getActiveSpreadsheet(); }
+
 const SHEETS = {
   '大會與攤位': ['id', '類型', '名稱', '內容', '備註'],
   '組員班表':   ['id', '姓名', 'Gmail', '日期', '時段', '角色', '備註'],
@@ -24,7 +29,7 @@ const SHEETS = {
 };
 
 function setupSheets() {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const ss = ss_();
   Object.keys(SHEETS).forEach(function (name) {
     let sh = ss.getSheetByName(name) || ss.insertSheet(name);
     const head = SHEETS[name];
@@ -36,7 +41,7 @@ function setupSheets() {
 
 /** 初始資料：大會資訊與班表（可直接在試算表修改；Gmail 欄填入即啟用白名單登入） */
 function seedBasics_() {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const ss = ss_();
   const info = ss.getSheetByName('大會與攤位');
   if (info.getLastRow() < 2) {
     info.getRange(2, 1, 9, 5).setValues([
@@ -107,7 +112,7 @@ function doPost(e) {
 }
 
 function readSheet_(name) {
-  const sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(name);
+  const sh = ss_().getSheetByName(name);
   if (!sh || sh.getLastRow() < 2) return [];
   const v = sh.getDataRange().getValues();
   const head = v.shift();
@@ -118,7 +123,7 @@ function readSheet_(name) {
 
 function upsert_(name, key, row) {
   if (!row || row[key] === undefined || row[key] === '') return;
-  const sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(name);
+  const sh = ss_().getSheetByName(name);
   const head = SHEETS[name];
   const keyCol = head.indexOf(key) + 1;
   const last = sh.getLastRow();
