@@ -9,7 +9,11 @@
  *    執行身分：我｜存取權：任何人 → 取得 /exec 網址
  * 4. 把 /exec 網址貼到 index.html 的 CONFIG.GAS_URL
  *
- * API：
+ * 通關碼（不寫在程式碼裡）：專案設定 → 指令碼屬性 → TEAM_CODE（組員）、VENDOR_CODE（廠商）
+ *   組員碼：讀寫全部資料；廠商碼：只能讀大會資訊與廠商確認單、只能寫廠商確認單
+ *
+ * API（皆需帶 code）：
+ *   GET  ?action=auth&code=xxx              → 回傳角色 team / vendor
  *   GET  ?action=all                       → 4 張表全部資料（JSON，不含 Gmail 欄）
  *   GET  ?action=whoami&email=xxx          → Gmail 白名單比對，回傳組員姓名
  *   POST {action:'upsert', sheet, key, row}       → 依 key 欄更新或新增一列
@@ -21,6 +25,15 @@
 // 綁定的試算表（獨立專案用 ID 開啟；若改貼在試算表的 Apps Script 內，可留空自動用目前試算表）
 const SHEET_ID = '1kiSJ9qaq7BAIR-Oe6XmE_7OOTAM6kdQPjgsYIkDqof8';
 function ss_() { return SHEET_ID ? SpreadsheetApp.openById(SHEET_ID) : SpreadsheetApp.getActiveSpreadsheet(); }
+
+function role_(code) {
+  const p = PropertiesService.getScriptProperties();
+  const c = String(code || '').trim();
+  if (!c) return '';
+  if (c === String(p.getProperty('TEAM_CODE') || '')) return 'team';
+  if (c === String(p.getProperty('VENDOR_CODE') || '')) return 'vendor';
+  return '';
+}
 
 const SHEETS = {
   '大會與攤位': ['id', '類型', '名稱', '內容', '備註'],
@@ -78,8 +91,14 @@ function seedBasics_() {
 
 function doGet(e) {
   const action = (e && e.parameter && e.parameter.action) || 'all';
+  const role = role_(e && e.parameter && e.parameter.code);
+  if (action === 'auth') return json_({ ok: !!role, role: role });
+  if (!role) return json_({ ok: false, error: 'auth' });
+  if (action === 'all' && role === 'vendor') {
+    return json_({ ok: true, role: role, at: Date.now(), '大會與攤位': readSheet_('大會與攤位'), '廠商確認單': readSheet_('廠商確認單') });
+  }
   if (action === 'all') {
-    const out = { ok: true, at: Date.now() };
+    const out = { ok: true, role: role, at: Date.now() };
     Object.keys(SHEETS).forEach(function (n) { out[n] = readSheet_(n); });
     // Gmail 不對外公開：只回傳姓名欄，白名單比對改走 whoami
     out['組員班表'] = out['組員班表'].map(function (r) { const o = {}; Object.keys(r).forEach(function (k) { if (k !== 'Gmail') o[k] = r[k]; }); return o; });
@@ -98,6 +117,9 @@ function doPost(e) {
   lock.waitLock(10000);
   try {
     const body = JSON.parse(e.postData.contents || '{}');
+    const role = role_(body.code);
+    if (!role) return json_({ ok: false, error: 'auth' });
+    if (role === 'vendor' && body.sheet !== '廠商確認單') return json_({ ok: false, error: 'forbidden' });
     if (body.action === 'upload') return json_(upload_(body));
     if (!SHEETS[body.sheet]) return json_({ ok: false, error: 'bad sheet' });
     if (body.sheet === '組員班表' || body.sheet === '大會與攤位') return json_({ ok: false, error: 'read-only' });
