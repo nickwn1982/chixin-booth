@@ -129,6 +129,16 @@ dialog .db{padding:12px 16px 16px}
 .stall.main .code{background:var(--red)}
 .progress{height:10px;background:#EFE7D8;border-radius:99px;overflow:hidden;margin:8px 0 2px}
 .progress i{display:block;height:100%;background:var(--green);border-radius:99px;transition:width .3s}
+.ph{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.ph .t{position:relative;width:76px;height:76px;border-radius:12px;overflow:hidden;border:2px solid var(--line);background:#FAF7F1;display:flex;align-items:center;justify-content:center;flex-direction:column;font-size:11px;color:var(--muted);text-align:center;cursor:pointer}
+.ph .t img{width:100%;height:100%;object-fit:cover}
+.ph .t .ic{font-size:26px;line-height:1.1}
+.ph .t.pend{border-color:var(--gold)}
+.ph .t .x{position:absolute;top:2px;right:2px;width:22px;height:22px;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;font-size:13px;line-height:22px;border:none;padding:0;cursor:pointer}
+.ph .t .bd{position:absolute;bottom:0;left:0;right:0;background:rgba(217,142,4,.9);color:#fff;font-size:10px;font-weight:800}
+.upl{display:flex;gap:8px;margin-top:8px}
+.upl label{flex:1;display:flex;align-items:center;justify-content:center;gap:4px;min-height:44px;border:2px dashed var(--gold);border-radius:12px;background:var(--gold-soft);color:#8A5A00;font-weight:800;font-size:15px;cursor:pointer}
+.upl input{display:none}
 .hide{display:none!important}
 @media (max-width:380px){.who{grid-template-columns:repeat(3,1fr)}.steps button{font-size:12px}}
 </style>
@@ -241,13 +251,13 @@ dialog .db{padding:12px 16px 16px}
           <li>零用金 $5,000（雨儂換好零錢 → 交給國政）。</li>
           <li>國政收錢（牛仔布圍裙＋斜背小包放大鈔），零錢盒放桌上。</li>
           <li>紅白塑膠袋以半斤為主，<b>每個收 1 元</b>。</li>
-          <li>結算表採 Amanda 版：每天早／午／晚三班各一份，<b>交接時點數</b>；試吃、贈送、短少寫備註欄。</li>
+          <li>結算表採雯祺（Amanda）版：每天早／午／晚三班各一份，<b>交接時點數</b>；試吃、贈送、短少寫備註欄。</li>
           <li><b>12/16（三）前</b>繳交園遊券兌換表＋擺攤損益表給漢堡。</li>
         </ul></details>
       <details><summary><b>🎪 佈置要點</b></summary>
         <ul class="tight">
           <li>價目牌 60×30cm ×4、大帆布掛在<b>攤位後方</b>（不放桌前），簡單乾淨。</li>
-          <li>惠純：串燈、紙箱｜玉雯：垃圾袋｜Amanda：地墊、手套／口罩／清潔用品／牙籤。</li>
+          <li>惠純：串燈、紙箱｜玉雯：垃圾袋｜雯祺（Amanda）：地墊、手套／口罩／清潔用品／牙籤。</li>
         </ul></details>
       <details><summary><b>🧂 試吃與加訂</b></summary>
         <ul class="tight">
@@ -351,14 +361,14 @@ const CONFIG = {
  *  預設資料（無後端時的完整內建資料）
  * ===================================================================== */
 const MEMBERS = ['溫國政','房惠純','楊雯祺','呂衣綵','吳雨儂','王傳霞','李益芬','李玉雯'];
-const OTHERS  = ['Amanda','廠商','待認領'];
+const OTHERS  = ['廠商','待認領'];
 const PEOPLE  = [...MEMBERS, ...OTHERS];
 
 const PRODUCTS = [
-  { ic:'🍚', nm:'油飯', pr:'$120 / 份', ds:'紫米芋頭（素）／客家（葷），單一大份 250g' },
-  { ic:'🍵', nm:'養生茶', pr:'$60 / 瓶', ds:'烏梅・白鶴・冷泡・洛神，依現貨供應' },
+  { ic:'🍚', nm:'熊好呷油飯', pr:'$100 / 份', ds:'客家葷／芋頭紫米素，單一大份 200g' },
+  { ic:'🍵', nm:'天然養生茶', pr:'$60 / 瓶', ds:'烏梅・白鶴靈芝・冷泡・洛神仙楂，依現貨供應' },
   { ic:'🫘', nm:'十二籃手工豆乾', pr:'$100 / 包', ds:'全素 230g，原味／辣味｜開放試吃' },
-  { ic:'🥐', nm:'十二籃肉桂捲', pr:'$200 / 盒', ds:'一盒 3 入｜每日限量，售完為止' },
+  { ic:'🥐', nm:'十二籃肉桂捲', pr:'$200 / 份', ds:'三個一份｜每日限量，售完為止' },
 ];
 const STALLS = [
   { code:'C4', nm:'吃心絕對', ds:'油飯・養生茶・十二籃豆乾・肉桂捲', main:true },
@@ -389,14 +399,27 @@ const DEFAULT_ITEMS = [
   ['串燈','','房惠純','房惠純',''],
   ['紙箱','數個','房惠純','房惠純','收攤蓋鍋具推車用'],
   ['垃圾袋','','李玉雯','李玉雯','垃圾運至 4 號出入口'],
-  ['地墊','','Amanda','Amanda','鍋具/推車/個人物品放上面'],
-  ['手套・口罩・清潔用品・牙籤','','Amanda','Amanda','Amanda 採買'],
-  ['結算表（早/午/晚 ×2 天）','6 份','Amanda','Amanda','交接時點數'],
+  ['地墊','','楊雯祺','楊雯祺','鍋具/推車/個人物品放上面'],
+  ['手套・口罩・清潔用品・牙籤','','楊雯祺','楊雯祺','雯祺（Amanda）採買'],
+  ['結算表（早/午/晚 ×2 天）','6 份','楊雯祺','楊雯祺','交接時點數'],
   ['紅白塑膠袋（半斤）','','待認領','待認領','每個收 1 元'],
   ['食物剪（豆乾試吃）','1 把','待認領','待認領',''],
   ['推車','','待認領','溫國政','5 號出入口接應'],
 ].map((r,i)=>({ id:'d'+(i+1), name:r[0], qty:r[1], owner:r[2], carrier:r[3], note:r[4],
-  st:{handover:false,packed:false,arrived:false,returned:false}, updatedAt:0, updatedBy:'' }));
+  st:{handover:false,packed:false,arrived:false,returned:false}, photos:[], updatedAt:0, updatedBy:'' }));
+
+// 補登資料（2026/12/10 傳霞姊交付物資＋照片、Amanda＝楊雯祺）：只覆蓋這個時間點之前的舊資料
+const MIG_TS = 1796890000000;
+const PATCHES = [{"id": "d1", "name": "零用金（硬幣＋百元鈔）", "qty": "共 $9,000", "owner": "吳雨儂", "carrier": "溫國政", "note": "50元硬幣×100=$5,000、10元硬幣×100×2包=$2,000、信封「零用金 for 園遊券」100元×20張=$2,000", "st": {"handover": true, "packed": false, "arrived": false, "returned": false}, "photos": [{"id": "1IzpvHERB40mDrTmwtqRPteJ-g_ExU_TT", "name": "1210_零用金硬幣與百元鈔信封.jpg", "mime": "image/jpeg"}]}, {"id": "d2", "name": "Igloo 輪式冰桶（38qt）＋紙箱", "qty": "1 組", "owner": "王傳霞", "carrier": "溫國政", "note": "傳霞姊交付", "st": {"handover": true, "packed": false, "arrived": false, "returned": false}, "photos": [{"id": "1Xi_sHGj_R0Iva_QVSgTTBEJ0-aX3paAv", "name": "1210_冰桶與紙箱.jpg", "mime": "image/jpeg"}]}, {"id": "d4", "name": "牛仔布圍裙＋斜背小包（放大鈔）", "qty": "1 組", "owner": "呂衣綵", "carrier": "溫國政", "note": "國政收銀用；另有綠色圍裙可備用", "st": {"handover": true, "packed": false, "arrived": false, "returned": false}, "photos": [{"id": "17m7erj8q_jjUMi-9jwmqakh32IUP4HFk", "name": "1210_牛仔布圍裙_國政試穿.jpg", "mime": "image/jpeg"}, {"id": "1ZXbHketToXriYGI513W0PpqYmbNB1owm", "name": "1210_牛仔布圍裙與斜背小包.jpg", "mime": "image/jpeg"}, {"id": "1p4QCazuCuFD8oFarDMsPXXsITez9313E", "name": "1210_綠色圍裙.jpg", "mime": "image/jpeg"}]}, {"id": "d6", "name": "大帆布（熊好呷油飯主視覺）", "qty": "1 張", "owner": "王傳霞", "carrier": "溫國政", "note": "掛攤位後方，不放桌前", "st": {"handover": true, "packed": false, "arrived": false, "returned": false}, "photos": [{"id": "1jhsL6jDRSMDuJnT9t-IG56kWnmm0vjoj", "name": "1210_大帆布_1.jpg", "mime": "image/jpeg"}, {"id": "1bm_4P4D9vQ6hO1pf2icg84htO_jnxkOw", "name": "1210_大帆布_2.jpg", "mime": "image/jpeg"}]}, {"id": "d7", "name": "串燈", "qty": "2 組（電池暖白、USB 彩色）", "owner": "房惠純", "carrier": "溫國政", "note": "電池款需 3 顆 AA；USB 款需電源", "st": {"handover": true, "packed": false, "arrived": false, "returned": false}, "photos": [{"id": "1Q8JZC87m-c5OvPcxVoXMnA38IXjJVEP_", "name": "1210_串燈_電池款.mp4", "mime": "video/mp4"}, {"id": "142qz5JSNPW9LRak2H0POcRR2SpOETPLK", "name": "1210_串燈_USB彩色款.mp4", "mime": "video/mp4"}]}, {"id": "d9", "name": "垃圾袋", "qty": "黑色大袋＋粉紅捲", "owner": "李玉雯", "carrier": "溫國政", "note": "垃圾運至 4 號出入口", "st": {"handover": true, "packed": false, "arrived": false, "returned": false}, "photos": [{"id": "1VdI7qJwF5cbYKxlJCc2E1lCBJN84lDCf", "name": "1210_垃圾袋.jpg", "mime": "image/jpeg"}]}, {"id": "d10", "name": "地墊", "qty": "", "owner": "楊雯祺", "carrier": "楊雯祺", "note": "鍋具/推車/個人物品放上面", "st": {"handover": false, "packed": false, "arrived": false, "returned": false}, "photos": []}, {"id": "d11", "name": "手套・口罩・清潔用品・牙籤", "qty": "", "owner": "楊雯祺", "carrier": "楊雯祺", "note": "雯祺（Amanda）採買", "st": {"handover": false, "packed": false, "arrived": false, "returned": false}, "photos": []}, {"id": "d12", "name": "當日手寫銷售結算表（早/午/晚 ×2 天）", "qty": "6 份", "owner": "楊雯祺", "carrier": "溫國政", "note": "交接時點數；試吃/贈送/報廢寫備註", "st": {"handover": true, "packed": false, "arrived": false, "returned": false}, "photos": [{"id": "1fx964hzd6nkNypKIv7aLeromD7PLFzgN", "name": "1210_當日手寫銷售結算表.jpg", "mime": "image/jpeg"}]}, {"id": "d13", "name": "紅白塑膠袋（滿天星 半斤／1斤）", "qty": "2 包", "owner": "王傳霞", "carrier": "溫國政", "note": "每個收 1 元", "st": {"handover": true, "packed": false, "arrived": false, "returned": false}, "photos": [{"id": "1uJea9aGOv7SIXLxpgPgBhDtYMjbP3L9L", "name": "1210_紅白塑膠袋_半斤.jpg", "mime": "image/jpeg"}, {"id": "1a6TjD0BrpN0sg1Ipi3IYV6v7PL5_HHiD", "name": "1210_紅白塑膠袋_1斤.jpg", "mime": "image/jpeg"}]}, {"id": "p1", "name": "藤編籃＋布巾", "qty": "1 組", "owner": "王傳霞", "carrier": "溫國政", "note": "傳霞姊交付", "st": {"handover": true, "packed": false, "arrived": false, "returned": false}, "photos": [{"id": "1k5G3tnE618OIrAVQ7zMAcqzrDkrtm2TB", "name": "1210_藤編籃與布巾.jpg", "mime": "image/jpeg"}]}, {"id": "p2", "name": "白色橢圓瓷盤", "qty": "1 個", "owner": "王傳霞", "carrier": "溫國政", "note": "傳霞姊交付", "st": {"handover": true, "packed": false, "arrived": false, "returned": false}, "photos": [{"id": "1IOUq-QbUaag2KA6rdTlg9QYZNOtnsupB", "name": "1210_白色橢圓瓷盤.jpg", "mime": "image/jpeg"}]}, {"id": "p3", "name": "四格分隔收納盒（內有別針、S 掛勾）", "qty": "1 個", "owner": "王傳霞", "carrier": "溫國政", "note": "傳霞姊交付", "st": {"handover": true, "packed": false, "arrived": false, "returned": false}, "photos": [{"id": "11LZ9OTt4dyGOPkNZA2Y7We-x_UaBqR7T", "name": "1210_四格分隔收納盒.jpg", "mime": "image/jpeg"}]}, {"id": "p4", "name": "透明保鮮盒", "qty": "1 個", "owner": "王傳霞", "carrier": "溫國政", "note": "傳霞姊交付", "st": {"handover": true, "packed": false, "arrived": false, "returned": false}, "photos": [{"id": "1RWDzwDt0JiLZvpjtLHTZpGerVO7Fjn0d", "name": "1210_透明保鮮盒.jpg", "mime": "image/jpeg"}]}, {"id": "p5", "name": "竹托盤", "qty": "1 個", "owner": "王傳霞", "carrier": "溫國政", "note": "傳霞姊交付", "st": {"handover": true, "packed": false, "arrived": false, "returned": false}, "photos": [{"id": "1BtjsK8B1T2OLO1IJTZljE_JFWQsuFsjh", "name": "1210_竹托盤.jpg", "mime": "image/jpeg"}]}, {"id": "p6", "name": "園遊券兌換表（附件1）＋黏貼表（附件2）", "qty": "1 套", "owner": "王傳霞", "carrier": "溫國政", "note": "12/16（三）前繳交給漢堡", "st": {"handover": true, "packed": false, "arrived": false, "returned": false}, "photos": [{"id": "1AC3bTqUdkcUrmLmh_QoS4uRmYONa87pF", "name": "1210_園遊券兌換表與黏貼表.jpg", "mime": "image/jpeg"}]}];
+function applyPatches(items){
+  PATCHES.forEach(p=>{
+    const copy=JSON.parse(JSON.stringify(p));
+    const i=items.find(x=>x.id===p.id);
+    if(!i){ items.push(Object.assign(copy,{updatedAt:MIG_TS,updatedBy:'系統補登'})); return; }
+    if((i.updatedAt||0)<MIG_TS) Object.assign(i,copy,{updatedAt:MIG_TS,updatedBy:'系統補登'});
+  });
+  items.forEach(i=>{ i.photos=i.photos||[]; ['owner','carrier'].forEach(k=>{ if(i[k]==='Amanda') i[k]='楊雯祺'; }); });
+}
 
 const STAGES = [
   { k:'handover', t:'已交接\n給代帶人' },
@@ -447,6 +470,7 @@ function load(){
   s.filter = s.filter || 'related';
   s.vendor = s.vendor || 'yantong';
   s.items = Array.isArray(s.items) ? s.items : JSON.parse(JSON.stringify(DEFAULT_ITEMS));
+  applyPatches(s.items);
   s.deleted = s.deleted || {};
   s.vstate = s.vstate || {};
   VENDORS.forEach(v=>{
@@ -627,14 +651,97 @@ function itemHTML(i){
   return `<div class="item ${isDone(i)?'done':''} ${unclaimed?'alert':''}">
     <div class="hd"><div>
       <div class="nm">${esc(i.name)} ${i.qty?`<span class="pill gray">${esc(i.qty)}</span>`:''}</div>
-      <div class="meta">原認領：<b>${esc(i.owner)}</b>${i.note?`｜${esc(i.note)}`:''}</div>
+      <div class="meta">原認領：<b>${esc(i.owner)}</b>${i.note?`｜${esc(i.note)}`:''}${(i.photos||[]).length?`｜📷 ${i.photos.length}`:''}</div>
       ${x?`<span class="xfer">[轉交由 ${esc(i.carrier)} 代帶]</span>`:''}
       ${unclaimed?'<span class="pill red" style="margin-top:6px">⚠ 待認領</span>':''}
     </div><button class="btn sm ghost" onclick="openItem('${i.id}')">編輯</button></div>
     <div class="row2"><div><label class="f" style="margin-top:0">實際攜帶人</label>
       <select onchange="setCarrier('${i.id}',this.value)">${opts}</select></div>
       <div class="mini" style="align-self:end;padding-bottom:6px">${i.updatedBy?`最後更新：${esc(i.updatedBy)} ${stamp(i.updatedAt)}`:''}</div></div>
-    <div class="steps">${steps}</div></div>`;
+    <div class="steps">${steps}</div>
+    ${photosHTML(i)}</div>`;
+}
+/* ---------- 照片／檔案 ---------- */
+const driveThumb = id=>`https://drive.google.com/thumbnail?id=${encodeURIComponent(id)}&sz=w320`;
+const driveView  = id=>`https://drive.google.com/file/d/${encodeURIComponent(id)}/view`;
+function photosHTML(i){
+  const tiles=(i.photos||[]).map((p,k)=>{
+    const isImg=/^image\//.test(p.mime||'');
+    const ic=/^video\//.test(p.mime||'')?'🎬':/pdf/.test(p.mime||'')?'📄':'🖼️';
+    const inner = p.id && isImg ? `<img loading="lazy" src="${driveThumb(p.id)}" alt="${esc(p.name)}" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'ic',textContent:'🖼️'}))">`
+      : p.local ? `<img src="${p.local}" alt="${esc(p.name)}">`
+      : `<span class="ic">${ic}</span><span>${esc((p.name||'').slice(0,10))}</span>`;
+    return `<div class="t ${p.pending?'pend':''}" onclick="openPhoto('${i.id}',${k})">${inner}
+      ${p.pending?'<span class="bd">待上傳</span>':''}
+      <button class="x" title="移除" onclick="event.stopPropagation();removePhoto('${i.id}',${k})">✕</button></div>`;
+  }).join('');
+  return `${tiles?`<div class="ph">${tiles}</div>`:''}
+    <div class="upl">
+      <label>📷 拍照<input type="file" accept="image/*" capture="environment" onchange="addFiles('${i.id}',this)"></label>
+      <label>📎 照片／檔案<input type="file" accept="image/*,video/*,application/pdf" multiple onchange="addFiles('${i.id}',this)"></label>
+    </div>`;
+}
+function openPhoto(id,k){
+  const i=S.items.find(x=>x.id===id); const p=i&&i.photos[k]; if(!p) return;
+  if(p.id) window.open(driveView(p.id),'_blank','noopener');
+  else if(p.local){ const w=window.open(); if(w) w.document.write(`<img src="${p.local}" style="max-width:100%">`); }
+}
+function removePhoto(id,k){
+  const i=S.items.find(x=>x.id===id); if(!i||!i.photos[k]) return;
+  if(!confirm(`從「${i.name}」移除這個${/^image/.test(i.photos[k].mime)?'照片':'檔案'}？`)) return;
+  i.photos.splice(k,1); touch(i); renderTeam();
+}
+function readAsDataURL(file){ return new Promise((ok,ng)=>{ const r=new FileReader(); r.onload=()=>ok(r.result); r.onerror=ng; r.readAsDataURL(file); }); }
+async function shrinkImage(file,max,q){
+  const url=await readAsDataURL(file);
+  const img=await new Promise((ok,ng)=>{ const im=new Image(); im.onload=()=>ok(im); im.onerror=ng; im.src=url; });
+  const k=Math.min(1,max/Math.max(img.width,img.height));
+  const c=document.createElement('canvas'); c.width=Math.round(img.width*k); c.height=Math.round(img.height*k);
+  c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+  return c.toDataURL('image/jpeg',q);
+}
+async function uploadToGAS(name,mime,dataUrl){
+  const res=await gas({ action:'upload', name, mime, data:dataUrl.split(',')[1] });
+  if(!res||!res.ok) throw new Error(res&&res.error||'upload failed');
+  return { id:res.id, name:res.name, mime:res.mime };
+}
+async function addFiles(id,input){
+  const files=[...input.files]; input.value='';
+  const i=S.items.find(x=>x.id===id); if(!i||!files.length) return;
+  for(const f of files){
+    const isImg=/^image\//.test(f.type);
+    if(!isImg && f.size>20*1024*1024){ toast(`「${f.name}」超過 20MB，請改傳較小的檔案`); continue; }
+    toast(`⏳ 上傳中：${f.name}`);
+    try{
+      const name=`${i.name.slice(0,20)}_${stamp(now()).replace(/[ /:]/g,'')}_${f.name}`;
+      const mime=isImg?'image/jpeg':(f.type||'application/octet-stream');
+      const data=isImg? await shrinkImage(f,1600,0.82) : await readAsDataURL(f);
+      if(!CONFIG.GAS_URL){
+        if(!isImg){ toast('未接雲端，只能存照片'); continue; }
+        i.photos.push({ name, mime, local: await shrinkImage(f,480,0.7) });
+      }else{
+        try{ i.photos.push(await uploadToGAS(name,mime,data)); }
+        catch(e){
+          if(!isImg){ toast(`「${f.name}」上傳失敗，請稍後再試`); continue; }
+          i.photos.push({ name, mime, local: data, pending:true });   // 離線先留在手機，連線後自動補傳
+          toast('📴 暫存在手機，連線後自動上傳');
+        }
+      }
+      touch(i); renderTeam();
+    }catch(e){ toast(`「${f.name}」讀取失敗`); }
+  }
+  toast('✅ 照片／檔案已加入');
+}
+async function retryPending(){
+  if(!CONFIG.GAS_URL) return;
+  for(const i of S.items){
+    let changed=false;
+    for(let k=0;k<(i.photos||[]).length;k++){
+      const p=i.photos[k]; if(!p.pending||!p.local) continue;
+      try{ i.photos[k]=await uploadToGAS(p.name,p.mime,p.local); changed=true; }catch(e){ return; }
+    }
+    if(changed){ touch(i); }
+  }
 }
 function touch(i){ i.updatedAt=now(); i.updatedBy=S.me||'訪客'; save(); pushRow('物資清點表', itemToRow(i)); }
 function toggleStage(id,k){
@@ -660,7 +767,7 @@ function saveItem(e){
   e.preventDefault();
   const id=$('#fId').value; const name=$('#fName').value.trim(); if(!name) return;
   let i = id ? S.items.find(x=>x.id===id) : null;
-  if(!i){ i={ id:'u'+now().toString(36)+Math.random().toString(36).slice(2,6), st:{handover:false,packed:false,arrived:false,returned:false} }; S.items.push(i); }
+  if(!i){ i={ id:'u'+now().toString(36)+Math.random().toString(36).slice(2,6), st:{handover:false,packed:false,arrived:false,returned:false}, photos:[] }; S.items.push(i); }
   Object.assign(i,{ name, qty:$('#fQty').value.trim(), owner:$('#fOwner').value, carrier:$('#fCarrier').value, note:$('#fNote').value.trim() });
   if(!isXfer(i)) i.st.handover=false;
   touch(i); itemDlg.close(); renderTeam(); toast('✅ 已儲存');
@@ -761,11 +868,14 @@ function copyVendor(){
 function itemToRow(i){
   return { id:i.id, 品名:i.name, 數量:i.qty, 原認領人:i.owner, 實際攜帶人:i.carrier,
     已交接:!!i.st.handover, 已裝箱:!!i.st.packed, 已抵達:!!i.st.arrived, 已帶回:!!i.st.returned,
-    備註:i.note, 更新時間:i.updatedAt, 更新者:i.updatedBy, 已刪除:!!S.deleted[i.id] };
+    備註:i.note, 更新時間:i.updatedAt, 更新者:i.updatedBy, 已刪除:!!S.deleted[i.id],
+    照片:JSON.stringify((i.photos||[]).filter(p=>p.id).map(p=>({id:p.id,name:p.name,mime:p.mime}))) };
 }
 function rowToItem(r){
   const b=v=> v===true || v==='TRUE' || v==='true';
-  return { id:String(r.id), name:r.品名, qty:String(r.數量??''), owner:r.原認領人||'待認領', carrier:r.實際攜帶人||'待認領',
+  let photos=[]; try{ photos=JSON.parse(r.照片||'[]'); }catch(e){}
+  const who=v=> v==='Amanda' ? '楊雯祺' : (v||'待認領');
+  return { id:String(r.id), name:r.品名, qty:String(r.數量??''), owner:who(r.原認領人), carrier:who(r.實際攜帶人), photos,
     note:String(r.備註??''), st:{handover:b(r.已交接),packed:b(r.已裝箱),arrived:b(r.已抵達),returned:b(r.已帶回)},
     updatedAt:Number(r.更新時間)||0, updatedBy:r.更新者||'', _del:b(r.已刪除) };
 }
@@ -797,7 +907,12 @@ async function pull(){
     (data.物資清點表||[]).forEach(r=>{
       if(!r.id) return; const ri=rowToItem(r); const li=S.items.find(x=>x.id===ri.id);
       if(!li){ if(!ri._del){ delete ri._del; S.items.push(ri);} return; }
-      if(ri.updatedAt>(li.updatedAt||0)){ const del=ri._del; delete ri._del; Object.assign(li,ri); if(del) S.deleted[li.id]=ri.updatedAt; }
+      if(ri.updatedAt>(li.updatedAt||0)){
+        const del=ri._del; delete ri._del;
+        const pend=(li.photos||[]).filter(p=>p.pending);   // 保留本機尚未上傳的照片
+        Object.assign(li,ri); li.photos=[...(ri.photos||[]),...pend];
+        if(del) S.deleted[li.id]=ri.updatedAt;
+      }
     });
     // 雲端還沒有的本機物資（含預設清單）一次補上，讓試算表有完整清單
     const remoteIds=new Set((data.物資清點表||[]).map(r=>String(r.id)));
@@ -813,7 +928,7 @@ async function pull(){
         vs.lines.forEach(l=>{ const r=vrows.find(x=>x.id===`${v.id}:${l.key}`); if(r){ l.qty=Number(r.數量)||0; l.price=r.單價===''?'':Number(r.單價); } });
       }
     });
-    save(); setBadge('☁️ 已同步');
+    save(); setBadge('☁️ 已同步'); retryPending();
     if(S.me && !itemDlg.open) renderTeam();
     if(document.activeElement?.tagName!=='INPUT' && document.activeElement?.tagName!=='TEXTAREA') renderVendor();
   }catch(e){ setBadge('⚠️ 離線'); }
