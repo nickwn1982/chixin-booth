@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>C4 吃心絕對｜2026 巴拿巴宣教募款市集</title>
-<meta name="description" content="2026 巴拿巴宣教募款市集 美食攤位 APP：親友導覽、組員專區、廠商確認">
+<title>C4 吃心絕對｜2026 巴拿巴國際志工募款市集</title>
+<meta name="description" content="2026 巴拿巴國際志工募款市集 美食攤位 APP：親友導覽、組員專區、廠商確認">
 <meta name="theme-color" content="#9B2226">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -147,7 +147,7 @@ dialog .db{padding:12px 16px 16px}
 
 <header class="top">
   <div class="row">
-    <h1>🎄 C4 吃心絕對<small>2026 巴拿巴宣教募款市集｜12/12–12/13 大安森林公園</small></h1>
+    <h1>🎄 C4 吃心絕對<small>2026 巴拿巴國際志工募款市集｜12/12–12/13 大安森林公園</small></h1>
     <span class="sync" id="syncBadge">💾 本機</span>
   </div>
 </header>
@@ -158,7 +158,7 @@ dialog .db{padding:12px 16px 16px}
   <div class="card hero">
     <div class="snow">❄ ✦ ❄ ✦ ❄</div>
     <h2>歡迎來 C4「吃心絕對」！</h2>
-    <p>每一份購買都是對宣教的祝福 🙏</p>
+    <p>每一份購買都是對國際志工服務的支持 🙏</p>
     <div class="kv" style="margin-top:10px">
       <b style="color:#FFE9B8">日期</b><span>2026/12/12（六）、12/13（日）</span>
       <b style="color:#FFE9B8">時間</b><span>11:00 – 19:00</span>
@@ -455,12 +455,15 @@ const VENDORS = [
       '攤位提供 110V 電力（保溫設備用電量請先告知）',
       '保溫設備（保溫桶／電鍋）由廠商備妥',
       '餐具配合：餐盒、筷子、湯匙等數量確認',
-      '養生茶依現貨搭配，未售完可退',
+      '養生茶 12/12 共 8 箱 160 瓶：烏梅、白鶴靈芝、冷泡、洛神仙楂各 40 瓶（指定口味，未售完可退）',
+      '12/13 養生茶數量於第一天結束後確認；若冷飲賣不動改出熱飲（同口味）',
       '19:00 於攤位回收鍋桶',
       '12/12 晚油飯由組員帶離冷藏，不常溫隔夜',
     ], lines:[   // [日期, 品項, 單位, 預設數量, key]（key 固定，雲端以 key 對應）
-      ['1212','芋頭紫米素食油飯','桶',1,'L1'],['1212','客家風味油飯','桶',3,'L2'],['1212','麻油雞油飯','桶',2,'L7'],['1212','養生茶（依現貨，可退）','瓶',0,'L3'],
-      ['1213','芋頭紫米素食油飯','桶',1,'L4'],['1213','客家風味油飯','桶',3,'L5'],['1213','麻油雞油飯','桶',2,'L8'],['1213','養生茶（依現貨，可退）','瓶',0,'L6'],
+      ['1212','芋頭紫米素食油飯','桶',1,'L1'],['1212','客家風味油飯','桶',3,'L2'],['1212','麻油雞油飯','桶',2,'L7'],
+      ['1212','烏梅茶','瓶',40,'T1'],['1212','白鶴靈芝茶','瓶',40,'T2'],['1212','冷泡茶','瓶',40,'T3'],['1212','洛神仙楂茶','瓶',40,'T4'],
+      ['1213','芋頭紫米素食油飯','桶',1,'L4'],['1213','客家風味油飯','桶',3,'L5'],['1213','麻油雞油飯','桶',2,'L8'],
+      ['1213','烏梅茶（冷/熱待確認）','瓶',0,'T5'],['1213','白鶴靈芝茶（冷/熱待確認）','瓶',0,'T6'],['1213','冷泡茶（冷/熱待確認）','瓶',0,'T7'],['1213','洛神仙楂茶（冷/熱待確認）','瓶',0,'T8'],
     ]},
   { id:'chuanxia', name:'傳霞姊', title:'十二籃豆乾＆肉桂捲', checks:[
       '點收窗口：溫國政（送達時間請先告知）',
@@ -501,7 +504,7 @@ function load(){
     vs.lines = v.lines.map((l,i)=>{
       const key=l[4]||('L'+(i+1)); const o=old.find(x=>x.key===key);
       return { key, day:l[0], item:l[1], unit:l[2], qty:o?o.qty:l[3], price:o?o.price:'' };
-    });
+    }).concat(old.filter(x=>String(x.key).startsWith('C')));   // 廠商自行新增的品項
     vs.note = vs.note || ''; vs.confirmedAt = vs.confirmedAt || ''; vs.updatedAt = vs.updatedAt || 0;
   });
   return s;
@@ -525,7 +528,7 @@ async function copyText(txt){
   toast('✅ 已複製，可貼到 LINE 群組');
 }
 function shareApp(){
-  const data={ title:'C4 吃心絕對｜巴拿巴宣教募款市集', text:'12/12–12/13 11:00–19:00 大安森林公園 C4，油飯・養生茶・十二籃豆乾・肉桂捲，來支持宣教！', url:location.href.split('#')[0] };
+  const data={ title:'C4 吃心絕對｜巴拿巴國際志工募款市集', text:'12/12–12/13 11:00–19:00 大安森林公園 C4，油飯・養生茶・十二籃豆乾・肉桂捲，來支持國際志工！', url:location.href.split('#')[0] };
   if(navigator.share) navigator.share(data).catch(()=>{}); else copyText(`${data.text}\n${data.url}`);
 }
 
@@ -863,14 +866,19 @@ function renderVendor(){
     <div class="chk ${vs.checks[i]?'on':''}" onclick="vToggle(${i})"><div class="box">${vs.checks[i]?'✓':''}</div><div class="tx">${esc(c)}</div></div>`).join('');
   let html='';
   DAYS.forEach(d=>{
-    const rows=vs.lines.filter(l=>l.day===d.key); if(!rows.length) return;
+    const rows=vs.lines.filter(l=>l.day===d.key);
     const sub=rows.reduce((a,l)=>a+(Number(l.qty)||0)*(Number(l.price)||0),0);
-    html+=`<h3>📅 ${d.label}</h3><table class="q"><thead><tr><th>品項</th><th>數量</th><th>單價</th><th style="text-align:right">小計</th></tr></thead><tbody>`+
-      rows.map(l=>`<tr><td>${esc(l.item)}<div class="mini">${esc(l.unit)}</div></td>
+    html+=`<h3>📅 ${d.label}</h3><table class="q"><thead><tr><th>品項</th><th>數量 ✏️</th><th>單價 ✏️</th><th style="text-align:right">小計</th></tr></thead><tbody>`+
+      rows.map(l=>`<tr><td>${String(l.key).startsWith('C')
+          ? `<input value="${esc(l.item)}" placeholder="品項名稱" style="min-height:40px;text-align:left;font-weight:700" onchange="vSet('${l.key}','item',this.value)">
+             <div style="display:flex;gap:6px;margin-top:4px"><input value="${esc(l.unit)}" placeholder="單位" style="min-height:34px;width:70px;font-size:14px" onchange="vSet('${l.key}','unit',this.value)">
+             <button class="btn sm ghost" style="min-height:34px;padding:2px 10px" onclick="vDelLine('${l.key}')">刪除</button></div>`
+          : `${esc(l.item)}<div class="mini">${esc(l.unit)}</div>`}</td>
         <td><input class="w-qty" type="number" inputmode="numeric" min="0" value="${esc(l.qty)}" onchange="vSet('${l.key}','qty',this.value)"></td>
         <td><input class="w-price" type="number" inputmode="decimal" min="0" placeholder="填" value="${esc(l.price)}" onchange="vSet('${l.key}','price',this.value)"></td>
         <td class="num">${l.price===''?'<span class="mini">待填</span>':money((Number(l.qty)||0)*(Number(l.price)||0))}</td></tr>`).join('')+
-      `<tr><td colspan="3" style="text-align:right;font-weight:800">${d.label} 小計</td><td class="num">${money(sub)}</td></tr></tbody></table>`;
+      `<tr><td colspan="3" style="text-align:right;font-weight:800">${d.label} 小計</td><td class="num">${money(sub)}</td></tr></tbody></table>
+      <button class="btn sm ghost" style="margin-top:8px" onclick="vAddLine('${d.key}')">＋ 新增 ${d.label} 品項</button>`;
   });
   $('#vLines').innerHTML=html;
   $('#vTotal').textContent=money(vTotal(vs));
@@ -882,8 +890,23 @@ function vTouch(){ const v=curVendor(), vs=S.vstate[v.id]; vs.updatedAt=now(); s
 function vToggle(i){ const vs=S.vstate[S.vendor]; vs.checks[i]=!vs.checks[i]; vTouch(); renderVendor(); }
 function vSet(key,f,val){
   const vs=S.vstate[S.vendor]; const l=vs.lines.find(x=>x.key===key); if(!l) return;
-  l[f] = val==='' ? '' : Math.max(0, Number(val)||0);
+  if(f==='item'||f==='unit') l[f]=String(val).trim();
+  else l[f] = val==='' ? '' : Math.max(0, Number(val)||0);
   if(vs.confirmedAt){ vs.confirmedAt=''; toast('數量/單價有變動，請重新確認'); }
+  vTouch(); renderVendor();
+}
+function vAddLine(day){
+  const vs=S.vstate[S.vendor];
+  vs.lines.push({ key:'C'+now().toString(36), day, item:'', unit:'', qty:0, price:'' });
+  vTouch(); renderVendor();
+  const ins=document.querySelectorAll('#vLines input[placeholder="品項名稱"]'); if(ins.length) ins[ins.length-1].focus();
+}
+function vDelLine(key){
+  const vs=S.vstate[S.vendor]; const l=vs.lines.find(x=>x.key===key); if(!l) return;
+  if(!confirm(`刪除「${l.item||'未命名品項'}」？`)) return;
+  vs.lines=vs.lines.filter(x=>x.key!==key);
+  if(vs.confirmedAt) vs.confirmedAt='';
+  if(CONFIG.GAS_URL && S.auth.code) gas({ action:'upsert', sheet:'廠商確認單', key:'id', row:{ id:`${S.vendor}:${key}`, 廠商:S.vendor, 類型:'刪除', 更新時間:now() } }).catch(()=>{});
   vTouch(); renderVendor();
 }
 $('#vNote').addEventListener('change',e=>{ S.vstate[S.vendor].note=e.target.value; vTouch(); });
@@ -981,7 +1004,12 @@ async function pull(){
       if(meta && Number(meta.更新時間)>(vs.updatedAt||0)){
         try{ vs.checks=JSON.parse(meta.勾選||'{}'); }catch(e){}
         vs.confirmedAt=meta.確認時間||''; vs.note=meta.備註||''; vs.updatedAt=Number(meta.更新時間);
-        vs.lines.forEach(l=>{ const r=vrows.find(x=>x.id===`${v.id}:${l.key}`); if(r){ l.qty=Number(r.數量)||0; l.price=r.單價===''?'':Number(r.單價); if(r.品項) l.item=String(r.品項); } });
+        vs.lines.forEach(l=>{ const r=vrows.find(x=>x.id===`${v.id}:${l.key}`); if(r){ l.qty=Number(r.數量)||0; l.price=r.單價===''?'':Number(r.單價); if(r.品項) l.item=String(r.品項); if(r.單位) l.unit=String(r.單位); } });
+        vrows.filter(r=>String(r.id).startsWith(v.id+':C')).forEach(r=>{
+          const key=String(r.id).split(':')[1]; const has=vs.lines.find(l=>l.key===key);
+          if(r.類型==='刪除'){ if(has) vs.lines=vs.lines.filter(l=>l.key!==key); return; }
+          if(!has) vs.lines.push({ key, day:String(r.日期), item:String(r.品項||''), unit:String(r.單位||''), qty:Number(r.數量)||0, price:r.單價===''?'':Number(r.單價) });
+        });
       }
     });
     save(); setBadge('☁️ 已同步'); if(isTeam()) retryPending();
