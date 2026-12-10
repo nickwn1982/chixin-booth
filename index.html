@@ -337,7 +337,7 @@ dialog .db{padding:12px 16px 16px}
  * ===================================================================== */
 const CONFIG = {
   // 部署 Code.gs 為網頁應用程式後，貼上 /exec 網址即啟用多人同步；留空 = 純本機模式
-  GAS_URL: '',
+  GAS_URL: 'https://script.google.com/macros/s/AKfycbwidN7liYwzLLbb_Bpmd36Tc6v0-XBO77rok-9DdD3-CtaRscxilFeMLvm1AWYt76q4/exec',
   // Google Identity Services 的 OAuth Client ID；留空 = 不顯示 Gmail 登入按鈕
   GOOGLE_CLIENT_ID: '',
   // 測試模式：顯示 8 位組員一鍵快速切換
@@ -799,6 +799,10 @@ async function pull(){
       if(!li){ if(!ri._del){ delete ri._del; S.items.push(ri);} return; }
       if(ri.updatedAt>(li.updatedAt||0)){ const del=ri._del; delete ri._del; Object.assign(li,ri); if(del) S.deleted[li.id]=ri.updatedAt; }
     });
+    // 雲端還沒有的本機物資（含預設清單）一次補上，讓試算表有完整清單
+    const remoteIds=new Set((data.物資清點表||[]).map(r=>String(r.id)));
+    const missing=S.items.filter(i=>!remoteIds.has(i.id)).map(itemToRow);
+    if(missing.length) gas({ action:'upsertMany', sheet:'物資清點表', key:'id', rows:missing }).catch(()=>{});
     // 廠商
     const vrows=data.廠商確認單||[];
     VENDORS.forEach(v=>{
