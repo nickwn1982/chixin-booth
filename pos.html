@@ -1,0 +1,1621 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="吃心絕對收款" />
+  <title>吃心絕對 C4｜公益市集統一收款機</title>
+  <style>
+    :root {
+      --bg: #fffbf5;
+      --surface: #ffffff;
+      --border: #f3e8d8;
+      --border-strong: #e7d5bc;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --primary: #ea580c;
+      --primary-hover: #c2410c;
+      --primary-soft: #fff7ed;
+      --line: #06c755;
+      --line-soft: #ecfdf3;
+      --line-border: #a7f3d0;
+      --twqr: #2563eb;
+      --amber-soft: #fef3c7;
+      --amber-text: #92400e;
+      --shadow: 0 4px 16px rgba(120, 74, 24, 0.06);
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* Header */
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .booth-badge {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #f97316, #ea580c);
+      color: #fff;
+      font-weight: 800;
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 3px 10px rgba(234, 88, 12, 0.28);
+    }
+    .brand-title-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .brand-title {
+      font-size: 18px;
+      font-weight: 800;
+      margin: 0;
+      color: #111827;
+    }
+    .status-pill {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--amber-soft);
+      color: var(--amber-text);
+    }
+    .status-pill.official {
+      background: var(--line-soft);
+      color: #047857;
+    }
+    .brand-sub {
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .nav-btn {
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.08s ease, background 0.15s ease;
+    }
+    .nav-btn:active { transform: scale(0.97); }
+    .nav-btn.green { background: var(--line-soft); border-color: var(--line-border); color: #065f46; }
+    .nav-btn.blue { background: #eff6ff; border-color: #bfdbfe; color: #1e40af; }
+    .nav-btn.gray { background: #f3f4f6; border-color: #e5e7eb; color: #374151; }
+    .count-badge {
+      background: #10b981;
+      color: #fff;
+      font-size: 12px;
+      padding: 1px 7px;
+      border-radius: 999px;
+      min-width: 22px;
+      text-align: center;
+    }
+
+    /* Main Grid */
+    .main {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 18px 20px 28px;
+      display: grid;
+      grid-template-columns: 1.2fr 0.95fr;
+      gap: 20px;
+      align-items: start;
+    }
+    @media (max-width: 960px) {
+      .main { grid-template-columns: 1fr; padding: 14px; }
+    }
+
+    /* Left Panel */
+    .section-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .section-head h2 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 800;
+    }
+    .section-head p {
+      margin: 4px 0 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .clear-btn {
+      border: 1px solid #fecaca;
+      background: #fef2f2;
+      color: #b91c1c;
+      font-size: 14px;
+      font-weight: 700;
+      padding: 8px 14px;
+      border-radius: 12px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .clear-btn:active { transform: scale(0.97); }
+
+    .product-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+    @media (max-width: 560px) {
+      .product-grid { grid-template-columns: 1fr; }
+    }
+
+    .product-card {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      transition: border-color 0.15s ease, transform 0.08s ease;
+    }
+    .product-card.active {
+      border-color: var(--primary);
+      background: #fffdf9;
+    }
+    .product-card.c-amber { background: linear-gradient(180deg, #fffdf7 0%, #ffffff 100%); }
+    .product-card.c-yellow { background: linear-gradient(180deg, #fefce8 0%, #ffffff 100%); }
+    .product-card.c-rose { background: linear-gradient(180deg, #fff5f5 0%, #ffffff 100%); }
+    .product-card.c-mint { background: linear-gradient(180deg, #f0fdf4 0%, #ffffff 100%); }
+
+    .p-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .p-name {
+      font-size: 18px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .p-desc {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+    .p-price {
+      font-size: 20px;
+      font-weight: 900;
+      color: var(--primary);
+      font-variant-numeric: tabular-nums;
+      flex-shrink: 0;
+    }
+    .p-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .stepper {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .step-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      border: 1px solid var(--border-strong);
+      background: #fff;
+      font-size: 22px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text);
+    }
+    .step-btn.plus {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+    .step-btn:active { transform: scale(0.94); }
+    .qty-num {
+      min-width: 28px;
+      text-align: center;
+      font-size: 20px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+    .quick-adds {
+      display: flex;
+      gap: 6px;
+    }
+    .quick-btn {
+      border: 1px solid var(--border-strong);
+      background: #fff;
+      color: #9a3412;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 8px 10px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+    .quick-btn:active { transform: scale(0.95); }
+
+    /* Custom amount */
+    .custom-card {
+      margin-top: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
+    }
+    .custom-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      font-size: 15px;
+      font-weight: 800;
+    }
+    .custom-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .chip-btn {
+      border: 1px solid #fde68a;
+      background: #fffbeb;
+      color: #92400e;
+      font-size: 14px;
+      font-weight: 700;
+      padding: 9px 13px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+    .chip-btn:active { transform: scale(0.96); }
+    .custom-input {
+      flex: 1;
+      min-width: 130px;
+      padding: 10px 12px;
+      border: 1px solid #d1d5db;
+      border-radius: 10px;
+      font-size: 15px;
+      outline: none;
+    }
+    .custom-input:focus { border-color: var(--primary); }
+    .add-custom-btn {
+      background: #111827;
+      color: #fff;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Bottom KPI bar */
+    .kpi-bar {
+      margin-top: 14px;
+      background: #fff8eb;
+      border: 1px solid #fde68a;
+      border-radius: var(--radius);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .kpi-total-label { font-size: 12px; color: var(--muted); font-weight: 600; }
+    .kpi-total-val { font-size: 20px; font-weight: 900; color: #9a3412; font-variant-numeric: tabular-nums; }
+    .kpi-pills { display: flex; gap: 6px; flex-wrap: wrap; }
+    .kpi-pill {
+      background: #fff;
+      border: 1px solid #f3e8d8;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #374151;
+    }
+    .kpi-note { font-size: 12px; color: #92400e; font-weight: 600; }
+
+    /* Right Panel: Payment Stage */
+    .pay-panel {
+      background: var(--surface);
+      border: 2px solid #fed7aa;
+      border-radius: 20px;
+      padding: 18px;
+      box-shadow: 0 8px 28px rgba(234, 88, 12, 0.08);
+    }
+    .pay-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .step-tag {
+      display: inline-block;
+      background: #fef3c7;
+      color: #9a3412;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+    .cart-summary {
+      font-size: 13.5px;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+    .due-box { text-align: right; flex-shrink: 0; }
+    .due-label { font-size: 12px; color: var(--muted); font-weight: 700; }
+    .due-amount {
+      font-size: 36px;
+      line-height: 1.05;
+      font-weight: 900;
+      color: var(--primary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .fee-banner {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #1e293b;
+      margin-bottom: 12px;
+      line-height: 1.45;
+    }
+    .fee-banner.warn {
+      background: #fffbeb;
+      border-color: #fcd34d;
+      color: #92400e;
+    }
+
+    .qr-stage {
+      background: #fffdf8;
+      border: 1.5px solid #fde68a;
+      border-radius: 16px;
+      padding: 14px;
+    }
+    .qr-stage-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .channel-tags {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .badge-twqr {
+      background: var(--twqr);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+    .badge-line {
+      background: var(--line);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+    .badge-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: #374151;
+    }
+    .auto-amt-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #374151;
+      cursor: pointer;
+      user-select: none;
+    }
+    .auto-amt-toggle input {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .qr-frame-wrap {
+      display: flex;
+      justify-content: center;
+      margin: 6px 0 12px;
+    }
+    .qr-frame {
+      background: #ffffff;
+      border: 1px solid #e5e7eb;
+      border-radius: 16px;
+      padding: 14px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.05);
+      cursor: pointer;
+      transition: transform 0.12s ease;
+    }
+    .qr-frame:hover { transform: scale(1.015); }
+    .qr-frame svg {
+      display: block;
+      width: 224px;
+      height: 224px;
+    }
+
+    .acct-box {
+      background: #ffffff;
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .acct-meta { font-size: 12px; color: var(--muted); }
+    .acct-num {
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      color: #111827;
+      margin-top: 2px;
+    }
+    .copy-btn {
+      border: 1px solid #d1d5db;
+      background: #f9fafb;
+      color: #111827;
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 7px 11px;
+      border-radius: 9px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .pay-actions {
+      display: grid;
+      grid-template-columns: 0.85fr 1.15fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .btn-zoom {
+      border: 1.5px solid var(--border-strong);
+      background: #fff;
+      color: #1f2937;
+      font-size: 14px;
+      font-weight: 800;
+      padding: 12px 10px;
+      border-radius: 12px;
+      cursor: pointer;
+    }
+    .btn-confirm {
+      border: none;
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 800;
+      padding: 12px 14px;
+      border-radius: 12px;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(5, 150, 105, 0.28);
+    }
+    .btn-confirm:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .support-box {
+      margin-top: 12px;
+      background: #f9fafb;
+      border: 1px solid #e5e7eb;
+      border-radius: 14px;
+      padding: 12px;
+    }
+    .support-title {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #1f2937;
+      margin-bottom: 8px;
+    }
+    .wallet-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+    .wallet-pill {
+      background: #ffffff;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      padding: 4px 9px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #374151;
+    }
+    .wallet-pill.line {
+      background: var(--line-soft);
+      border-color: var(--line-border);
+      color: #047857;
+    }
+    .line-tip {
+      font-size: 12px;
+      color: #065f46;
+      line-height: 1.45;
+      font-weight: 600;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.6);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #fff;
+      border-radius: 20px;
+      max-width: 560px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 20px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+    }
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #f3f4f6;
+    }
+    .modal-head h3 { margin: 0; font-size: 18px; font-weight: 800; }
+    .close-x {
+      border: none;
+      background: #f3f4f6;
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      font-size: 18px;
+      cursor: pointer;
+    }
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 5px; color: #374151; }
+    .field input[type="text"] {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #d1d5db;
+      border-radius: 10px;
+      font-size: 15px;
+    }
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      font-weight: 700;
+      margin: 12px 0;
+      cursor: pointer;
+    }
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 16px;
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .btn-secondary {
+      background: #f3f4f6;
+      color: #374151;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-danger {
+      background: #fef2f2;
+      color: #b91c1c;
+      border: 1px solid #fecaca;
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Fullscreen QR Modal */
+    .zoom-modal {
+      background: #fff;
+      border-radius: 24px;
+      max-width: 440px;
+      width: 100%;
+      padding: 24px;
+      text-align: center;
+    }
+    .zoom-amount {
+      font-size: 44px;
+      font-weight: 900;
+      color: var(--primary);
+      margin: 6px 0 4px;
+      font-variant-numeric: tabular-nums;
+    }
+    .zoom-qr svg {
+      width: 280px;
+      height: 280px;
+      margin: 12px auto;
+      display: block;
+    }
+
+    /* History list */
+    .history-item {
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .history-time { font-size: 12px; color: var(--muted); }
+    .history-desc { font-size: 14px; font-weight: 700; margin-top: 2px; }
+    .history-amt { font-size: 17px; font-weight: 900; color: #059669; font-variant-numeric: tabular-nums; }
+
+    /* SOP list */
+    .sop-step {
+      background: #f9fafb;
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+    }
+    .sop-step h4 { margin: 0 0 6px; font-size: 14.5px; color: #111827; }
+    .sop-step p { margin: 0; font-size: 13px; color: #4b5563; line-height: 1.55; }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #111827;
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 100;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
+  <!-- Header -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="booth-badge">C4</div>
+      <div>
+        <div class="brand-title-row">
+          <h1 class="brand-title">吃心絕對｜公益市集收款機</h1>
+          <span id="accountStatusPill" class="status-pill">● 暫用帳戶・明天 04:00 後更換</span>
+        </div>
+        <div id="headerAccountText" class="brand-sub">收款帳號：台新銀行(812) 2888-18-1434699-7</div>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button class="nav-btn green" onclick="openModal('historyModal')">
+        🧾 今日紀錄 <span id="historyCountBadge" class="count-badge">0</span>
+      </button>
+      <button class="nav-btn blue" onclick="openModal('sopModal')">🧭 落地 SOP</button>
+      <button class="nav-btn gray" onclick="openModal('settingsModal')">⚙️ 帳號設定</button>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="main">
+    <!-- Left: Product Picker -->
+    <section>
+      <div class="section-head">
+        <div>
+          <h2>1. 點選商品與數量</h2>
+          <p>支援任意混搭，右側會即時更新應付金額與 TWQR 條碼</p>
+        </div>
+        <button class="clear-btn" onclick="clearCart()">🗑 清空重來</button>
+      </div>
+
+      <div id="productGrid" class="product-grid"></div>
+
+      <!-- Custom amount -->
+      <div class="custom-card">
+        <div class="custom-head">
+          <span>＋ 自由加購 / 隨喜奉獻</span>
+          <span id="customAddedBadge" style="font-size:13px; color:#ea580c; display:none;"></span>
+        </div>
+        <div class="custom-row">
+          <button class="chip-btn" onclick="addCustom(50)">+$50</button>
+          <button class="chip-btn" onclick="addCustom(100)">+$100</button>
+          <button class="chip-btn" onclick="addCustom(200)">+$200</button>
+          <input id="customInput" class="custom-input" type="number" min="1" step="1" inputmode="numeric" placeholder="自訂金額" />
+          <button class="add-custom-btn" onclick="addCustomFromInput()">加入</button>
+        </div>
+      </div>
+
+      <!-- Bottom KPI -->
+      <div class="kpi-bar">
+        <div>
+          <div class="kpi-total-label">本機累計收款</div>
+          <div id="kpiTotal" class="kpi-total-val">NT$ 0</div>
+        </div>
+        <div id="kpiPills" class="kpi-pills"></div>
+        <div class="kpi-note">💡 提醒：以台新 Richart 入帳推播為準</div>
+      </div>
+    </section>
+
+    <!-- Right: Unified QR Payment Stage -->
+    <section class="pay-panel">
+      <div class="pay-head">
+        <div>
+          <span class="step-tag">2. 客人掃碼付款</span>
+          <div id="cartSummary" class="cart-summary">尚未選購商品（目前為自由輸入金額模式）</div>
+        </div>
+        <div class="due-box">
+          <div class="due-label">應付總金額</div>
+          <div id="dueAmount" class="due-amount">NT$ 0</div>
+        </div>
+      </div>
+
+      <div id="feeBanner" class="fee-banner">
+        ✨ LINE Pay Money（1,000 元內）與網銀（500 元內）掃此碼皆免手續費
+      </div>
+
+      <div class="qr-stage">
+        <div class="qr-stage-top">
+          <div class="channel-tags">
+            <span class="badge-twqr">TWQR</span>
+            <span class="badge-line">LINE Pay Money</span>
+            <span class="badge-title">單一整合收款碼</span>
+          </div>
+          <label class="auto-amt-toggle">
+            <input id="autoAmountCheck" type="checkbox" checked onchange="renderQR()" />
+            自動帶入金額
+          </label>
+        </div>
+
+        <div class="qr-frame-wrap">
+          <div class="qr-frame" onclick="openZoomModal()" title="點擊放大給客人掃描">
+            <div id="qrContainer"></div>
+          </div>
+        </div>
+
+        <div class="acct-box">
+          <div>
+            <div id="stageAccountLabel" class="acct-meta">台新銀行 (812)｜巴拿巴宣教團購用（暫用）</div>
+            <div id="stageAccountNum" class="acct-num">2888-18-1434699-7</div>
+          </div>
+          <button class="copy-btn" onclick="copyAccount()">複製帳號</button>
+        </div>
+
+        <div class="pay-actions">
+          <button class="btn-zoom" onclick="openZoomModal()">🔍 放大給客人掃</button>
+          <button id="confirmPayBtn" class="btn-confirm" onclick="recordOrder()" disabled>✅ 確認已入帳並記帳</button>
+        </div>
+      </div>
+
+      <div class="support-box">
+        <div class="support-title">📱 全通路統一掃這張碼（全數直進台新小查罐，免對兩個帳）：</div>
+        <div class="wallet-pills">
+          <span class="wallet-pill line">💚 LINE Pay Money</span>
+          <span class="wallet-pill">🏦 各家網銀 App</span>
+          <span class="wallet-pill">台灣 Pay</span>
+          <span class="wallet-pill">街口支付</span>
+          <span class="wallet-pill">全支付</span>
+          <span class="wallet-pill">悠遊付</span>
+        </div>
+        <div class="line-tip">
+          💚 LINE Pay 用戶操作：開 LINE Pay 點底部「掃描」或「轉帳 → 跨機構轉帳」掃此碼，1,000 元內免手續費！
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Zoom Modal -->
+  <div id="zoomModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('zoomModal')">
+    <div class="zoom-modal">
+      <div style="display:flex; justify-content:center; gap:6px; margin-bottom:6px;">
+        <span class="badge-twqr">TWQR</span>
+        <span class="badge-line">LINE Pay Money</span>
+      </div>
+      <div style="font-size:15px; font-weight:800; color:#374151;">請掃描付款｜吃心絕對 C4 攤位</div>
+      <div id="zoomAmount" class="zoom-amount">NT$ 0</div>
+      <div id="zoomItems" style="font-size:13px; color:#6b7280; margin-bottom:4px;"></div>
+      <div id="zoomQrContainer" class="zoom-qr"></div>
+      <div id="zoomAccount" style="font-size:13px; font-weight:700; color:#374151; margin-bottom:14px;"></div>
+      <button class="btn-primary" style="width:100%;" onclick="closeModal('zoomModal')">關閉放大畫面</button>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="settingsModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('settingsModal')">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>⚙️ 收款帳號設定（台新小查罐）</h3>
+        <button class="close-x" onclick="closeModal('settingsModal')">✕</button>
+      </div>
+      <div class="field">
+        <label>銀行代碼（3 碼）</label>
+        <input id="setBankCode" type="text" maxlength="3" placeholder="812" />
+      </div>
+      <div class="field">
+        <label>銀行名稱</label>
+        <input id="setBankName" type="text" placeholder="台新銀行" />
+      </div>
+      <div class="field">
+        <label>收款帳號（可含連字號，系統會自動補零至 16 碼產生 TWQR）</label>
+        <input id="setAccount" type="text" placeholder="2888-18-1434699-7" />
+      </div>
+      <div class="field">
+        <label>子帳戶名稱備註</label>
+        <input id="setLabel" type="text" placeholder="吃心絕對 C4 公益市集專用" />
+      </div>
+      <label class="check-row">
+        <input id="setOfficial" type="checkbox" />
+        已更換為「0 元全新專用小查罐」（隱藏頂部暫用提醒）
+      </label>
+      <div class="modal-actions">
+        <button class="btn-secondary" onclick="resetSettings()">恢復預設</button>
+        <button class="btn-primary" onclick="saveSettings()">儲存並更新 QR Code</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- History Modal -->
+  <div id="historyModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('historyModal')">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>🧾 今日收款紀錄（單一帳戶彙整）</h3>
+        <button class="close-x" onclick="closeModal('historyModal')">✕</button>
+      </div>
+      <div id="historySummaryBox" style="background:#f0fdf4; border:1px solid #bbf7d0; border-radius:12px; padding:12px; margin-bottom:12px; font-weight:800; color:#065f46;"></div>
+      <div id="historyList"></div>
+      <div class="modal-actions" style="justify-content:space-between;">
+        <button class="btn-danger" onclick="clearHistory()">清除今日紀錄</button>
+        <div style="display:flex; gap:8px;">
+          <button class="btn-secondary" onclick="exportCSV()">匯出 CSV</button>
+          <button class="btn-primary" onclick="closeModal('historyModal')">關閉</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SOP Modal -->
+  <div id="sopModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('sopModal')">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>🧭 市集無現金收款落地 SOP</h3>
+        <button class="close-x" onclick="closeModal('sopModal')">✕</button>
+      </div>
+      <div class="sop-step">
+        <h4>Step 1｜早上 04:00 後開立全新 0 元小查罐</h4>
+        <p>Richart 萬用子帳戶開放申請時段為 04:00–22:00。開好新的 0 元子帳戶後，點右上角「帳號設定」貼上新帳號並勾選「已更換為正式專用小查罐」。</p>
+      </div>
+      <div class="sop-step">
+        <h4>Step 2｜開攤前 1 元實測（必做）</h4>
+        <p>用自己的 LINE Pay Money 與另一家網銀 App 各掃一次平板 QR Code 轉 1 元，確認金額自動帶入正確、且手機有收到 Richart 即時入帳推播。</p>
+      </div>
+      <div class="sop-step">
+        <h4>Step 3｜現場結帳與 LINE Pay 引導話術</h4>
+        <p>點選客人購買的商品組合，平板即時算出總金額並更新條碼。若客人問「可以用 LINE Pay 嗎？」，請引導對方開 LINE Pay 點底部「掃描」或「轉帳 → 跨機構轉帳」直接掃這張碼，1,000 元內免手續費且款項直進台新小查罐。</p>
+      </div>
+      <div class="sop-step">
+        <h4>Step 4｜收攤單一帳戶核對</h4>
+        <p>所有通路款項全部集中在同一個台新小查罐，完全不需要核對兩個帳戶！收攤時直接把小查罐總餘額對照「今日紀錄」總金額並匯出 CSV 留存即可。</p>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-primary" onclick="closeModal('sopModal')">了解</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    // =========================================================================
+    // Pure-JS ISO/IEC 18004 QR Code SVG Generator (Byte Mode, ECC M, V1-V10)
+    // Zero external CDN dependency — works 100% offline at outdoor markets
+    // =========================================================================
+    const MiniQR = (() => {
+      const EXP = new Uint8Array(512);
+      const LOG = new Uint8Array(256);
+      let x = 1;
+      for (let i = 0; i < 255; i++) {
+        EXP[i] = x;
+        LOG[x] = i;
+        x <<= 1;
+        if (x & 0x100) x ^= 0x11d;
+      }
+      for (let i = 255; i < 512; i++) EXP[i] = EXP[i - 255];
+
+      const gfMul = (a, b) => (a === 0 || b === 0) ? 0 : EXP[LOG[a] + LOG[b]];
+
+      function rsGenPoly(deg) {
+        let poly = [1];
+        for (let i = 0; i < deg; i++) {
+          const next = new Array(poly.length + 1).fill(0);
+          for (let j = 0; j < poly.length; j++) {
+            next[j] ^= poly[j];
+            next[j + 1] ^= gfMul(poly[j], EXP[i]);
+          }
+          poly = next;
+        }
+        return poly;
+      }
+
+      function rsEncode(data, ecLen) {
+        const gen = rsGenPoly(ecLen);
+        const res = new Uint8Array(data.length + ecLen);
+        res.set(data);
+        for (let i = 0; i < data.length; i++) {
+          const factor = res[i];
+          if (factor !== 0) {
+            for (let j = 0; j < gen.length; j++) {
+              res[i + j] ^= gfMul(gen[j], factor);
+            }
+          }
+        }
+        return res.slice(data.length);
+      }
+
+      // Version tables for ECC Level M (Versions 1..10)
+      // [totalDataCodewords, ecPerBlock, [[numBlocks, dataPerBlock], ...], alignmentCoords]
+      const VERSIONS_M = {
+        1:  [16,  10, [[1, 16]], []],
+        2:  [28,  16, [[1, 28]], [6, 18]],
+        3:  [44,  26, [[1, 44]], [6, 22]],
+        4:  [64,  18, [[2, 32]], [6, 26]],
+        5:  [86,  24, [[2, 43]], [6, 30]],
+        6:  [108, 16, [[4, 27]], [6, 34]],
+        7:  [124, 18, [[4, 31]], [6, 22, 38]],
+        8:  [154, 22, [[2, 38], [2, 39]], [6, 24, 42]],
+        9:  [182, 22, [[3, 36], [2, 37]], [6, 26, 46]],
+        10: [216, 26, [[4, 43], [1, 44]], [6, 28, 50]]
+      };
+
+      // Format info bits for ECC M (00) + mask 0..7
+      const FORMAT_M = [0x5412, 0x5125, 0x5e7c, 0x5b4b, 0x45f9, 0x40ce, 0x4f97, 0x4aa0];
+      // Version info bits for V7..V10
+      const VERSION_BITS = { 7: 0x07c94, 8: 0x085bc, 9: 0x09a99, 10: 0x0a4d3 };
+
+      function encodeText(text) {
+        const bytes = new TextEncoder().encode(text);
+        let ver = 1;
+        while (ver <= 10) {
+          const cap = VERSIONS_M[ver][0];
+          const headerBits = 4 + (ver <= 9 ? 8 : 16);
+          if (Math.ceil((headerBits + bytes.length * 8) / 8) <= cap) break;
+          ver++;
+        }
+        if (ver > 10) throw new Error("QR data too long");
+
+        const [totalData, ecLen, blockSpec, align] = VERSIONS_M[ver];
+        const bits = [];
+        const pushBits = (val, len) => {
+          for (let i = len - 1; i >= 0; i--) bits.push((val >> i) & 1);
+        };
+        pushBits(0b0100, 4); // Byte mode
+        pushBits(bytes.length, ver <= 9 ? 8 : 16);
+        for (const b of bytes) pushBits(b, 8);
+        const maxBits = totalData * 8;
+        pushBits(0, Math.min(4, maxBits - bits.length));
+        while (bits.length % 8 !== 0) bits.push(0);
+
+        const dataCW = [];
+        for (let i = 0; i < bits.length; i += 8) {
+          let v = 0;
+          for (let j = 0; j < 8; j++) v = (v << 1) | bits[i + j];
+          dataCW.push(v);
+        }
+        const pads = [0xec, 0x11];
+        let pi = 0;
+        while (dataCW.length < totalData) dataCW.push(pads[pi++ & 1]);
+
+        // Split into blocks and compute RS ECC
+        const dataBlocks = [];
+        const ecBlocks = [];
+        let offset = 0;
+        for (const [count, len] of blockSpec) {
+          for (let b = 0; b < count; b++) {
+            const blk = new Uint8Array(dataCW.slice(offset, offset + len));
+            offset += len;
+            dataBlocks.push(blk);
+            ecBlocks.push(rsEncode(blk, ecLen));
+          }
+        }
+
+        // Interleave data and EC codewords
+        const finalCW = [];
+        const maxDataLen = Math.max(...dataBlocks.map(b => b.length));
+        for (let i = 0; i < maxDataLen; i++) {
+          for (const blk of dataBlocks) if (i < blk.length) finalCW.push(blk[i]);
+        }
+        for (let i = 0; i < ecLen; i++) {
+          for (const ec of ecBlocks) finalCW.push(ec[i]);
+        }
+
+        const size = ver * 4 + 17;
+        const mat = Array.from({ length: size }, () => new Int8Array(size));
+        const isFunc = Array.from({ length: size }, () => new Uint8Array(size));
+
+        const setFunc = (r, c, v) => {
+          if (r < 0 || c < 0 || r >= size || c >= size) return;
+          mat[r][c] = v ? 1 : 0;
+          isFunc[r][c] = 1;
+        };
+
+        const drawFinder = (r0, c0) => {
+          for (let dr = -1; dr <= 7; dr++) {
+            for (let dc = -1; dc <= 7; dc++) {
+              const r = r0 + dr, c = c0 + dc;
+              if (r < 0 || c < 0 || r >= size || c >= size) continue;
+              const on = (dr >= 0 && dr <= 6 && dc >= 0 && dc <= 6) &&
+                (dr === 0 || dr === 6 || dc === 0 || dc === 6 || (dr >= 2 && dr <= 4 && dc >= 2 && dc <= 4));
+              setFunc(r, c, on ? 1 : 0);
+            }
+          }
+        };
+        drawFinder(0, 0);
+        drawFinder(0, size - 7);
+        drawFinder(size - 7, 0);
+
+        // Alignment patterns
+        for (const r0 of align) {
+          for (const c0 of align) {
+            if (isFunc[r0][c0]) continue;
+            for (let dr = -2; dr <= 2; dr++) {
+              for (let dc = -2; dc <= 2; dc++) {
+                const on = Math.max(Math.abs(dr), Math.abs(dc)) !== 1;
+                setFunc(r0 + dr, c0 + dc, on ? 1 : 0);
+              }
+            }
+          }
+        }
+
+        // Timing patterns
+        for (let i = 8; i < size - 8; i++) {
+          if (!isFunc[6][i]) setFunc(6, i, (i & 1) === 0 ? 1 : 0);
+          if (!isFunc[i][6]) setFunc(i, 6, (i & 1) === 0 ? 1 : 0);
+        }
+
+        // Reserve format info + dark module
+        for (let i = 0; i <= 8; i++) {
+          if (i !== 6) {
+            setFunc(8, i, 0);
+            setFunc(i, 8, 0);
+          }
+        }
+        for (let i = 0; i < 8; i++) {
+          setFunc(8, size - 1 - i, 0);
+          setFunc(size - 1 - i, 8, 0);
+        }
+        setFunc(size - 8, 8, 1);
+
+        // Version info (V7+)
+        if (ver >= 7) {
+          const vb = VERSION_BITS[ver];
+          for (let i = 0; i < 18; i++) {
+            const bit = (vb >> i) & 1;
+            const r = Math.floor(i / 3), c = size - 11 + (i % 3);
+            setFunc(r, c, bit);
+            setFunc(c, r, bit);
+          }
+        }
+
+        // Place data bits
+        const bitStream = [];
+        for (const cw of finalCW) {
+          for (let i = 7; i >= 0; i--) bitStream.push((cw >> i) & 1);
+        }
+        let bitIdx = 0;
+        let up = true;
+        for (let c = size - 1; c > 0; c -= 2) {
+          if (c === 6) c--;
+          for (let step = 0; step < size; step++) {
+            const r = up ? size - 1 - step : step;
+            for (let dc = 0; dc < 2; dc++) {
+              const cc = c - dc;
+              if (!isFunc[r][cc]) {
+                mat[r][cc] = bitIdx < bitStream.length ? bitStream[bitIdx++] : 0;
+              }
+            }
+          }
+          up = !up;
+        }
+
+        // Evaluate 8 masks
+        const maskFn = [
+          (r, c) => (r + c) % 2 === 0,
+          (r, c) => r % 2 === 0,
+          (r, c) => c % 3 === 0,
+          (r, c) => (r + c) % 3 === 0,
+          (r, c) => (Math.floor(r / 2) + Math.floor(c / 3)) % 2 === 0,
+          (r, c) => ((r * c) % 2) + ((r * c) % 3) === 0,
+          (r, c) => (((r * c) % 2) + ((r * c) % 3)) % 2 === 0,
+          (r, c) => (((r + c) % 2) + ((r * c) % 3)) % 2 === 0
+        ];
+
+        const applyFormat = (m, maskId) => {
+          const fmt = FORMAT_M[maskId];
+          const b = (i) => (fmt >> i) & 1;
+          for (let i = 0; i <= 5; i++) m[8][i] = b(14 - i);
+          m[8][7] = b(8);
+          m[8][8] = b(7);
+          m[7][8] = b(6);
+          for (let i = 0; i <= 5; i++) m[5 - i][8] = b(5 - i);
+          for (let i = 0; i < 8; i++) m[8][size - 1 - i] = b(i);
+          for (let i = 0; i < 7; i++) m[size - 7 + i][8] = b(14 - i);
+        };
+
+        const penalty = (m) => {
+          let score = 0;
+          for (let r = 0; r < size; r++) {
+            let run = 1;
+            for (let c = 1; c < size; c++) {
+              if (m[r][c] === m[r][c - 1]) { run++; if (run === 5) score += 3; else if (run > 5) score += 1; }
+              else run = 1;
+            }
+          }
+          for (let c = 0; c < size; c++) {
+            let run = 1;
+            for (let r = 1; r < size; r++) {
+              if (m[r][c] === m[r - 1][c]) { run++; if (run === 5) score += 3; else if (run > 5) score += 1; }
+              else run = 1;
+            }
+          }
+          for (let r = 0; r < size - 1; r++) {
+            for (let c = 0; c < size - 1; c++) {
+              const v = m[r][c];
+              if (v === m[r][c + 1] && v === m[r + 1][c] && v === m[r + 1][c + 1]) score += 3;
+            }
+          }
+          return score;
+        };
+
+        let bestMat = null, bestScore = Infinity;
+        for (let k = 0; k < 8; k++) {
+          const cand = mat.map((row, r) => row.map((v, c) => (!isFunc[r][c] && maskFn[k](r, c)) ? v ^ 1 : v));
+          applyFormat(cand, k);
+          const sc = penalty(cand);
+          if (sc < bestScore) { bestScore = sc; bestMat = cand; }
+        }
+        return bestMat;
+      }
+
+      function toSVG(text) {
+        const mat = encodeText(text);
+        const n = mat.length;
+        const quiet = 3;
+        const dim = n + quiet * 2;
+        let path = "";
+        for (let r = 0; r < n; r++) {
+          for (let c = 0; c < n; c++) {
+            if (mat[r][c]) path += `M${c + quiet},${r + quiet}h1v1h-1z`;
+          }
+        }
+        return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${dim} ${dim}" shape-rendering="crispEdges"><rect width="${dim}" height="${dim}" fill="#ffffff"/><path d="${path}" fill="#111827"/></svg>`;
+      }
+
+      return { toSVG };
+    })();
+
+    // =========================================================================
+    // Booth C4 "吃心絕對" POS State & Unified 台新小查罐 TWQR Logic
+    // =========================================================================
+    const PRODUCTS = [
+      { id: "oilrice", name: "熊好呷油飯", short: "油飯", emoji: "🍚", desc: "200g / 份", price: 100, cls: "c-amber" },
+      { id: "tofu", name: "十二籃豆乾", short: "豆乾", emoji: "🥢", desc: "230g / 包", price: 100, cls: "c-yellow" },
+      { id: "cinnamon", name: "手工肉桂捲", short: "肉桂捲", emoji: "🥐", desc: "3 入 / 盒", price: 200, cls: "c-rose" },
+      { id: "tea", name: "天然養生茶", short: "養生茶", emoji: "🍵", desc: "烏梅・白鶴靈芝・冷泡・洛神仙楂", price: 60, cls: "c-mint" }
+    ];
+
+    const DEFAULT_CONFIG = {
+      bankCode: "812",
+      bankName: "台新銀行",
+      account: "2888-18-1434699-7",
+      label: "巴拿巴宣教團購用（暫用）",
+      isOfficial: false
+    };
+
+    let config = loadJSON("chixin_pos_config_v2", DEFAULT_CONFIG);
+    let history = loadJSON("chixin_pos_history_v2", []);
+    let cart = { oilrice: 0, tofu: 0, cinnamon: 0, tea: 0 };
+    let customExtra = 0;
+
+    function loadJSON(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? Object.assign(Array.isArray(fallback) ? [] : {}, fallback, JSON.parse(raw)) : JSON.parse(JSON.stringify(fallback));
+      } catch {
+        return JSON.parse(JSON.stringify(fallback));
+      }
+    }
+
+    function saveJSON(key, val) {
+      try { localStorage.setItem(key, JSON.stringify(val)); } catch {}
+    }
+
+    function getCartTotal() {
+      let sum = customExtra;
+      for (const p of PRODUCTS) sum += (cart[p.id] || 0) * p.price;
+      return sum;
+    }
+
+    function getCartDesc() {
+      const parts = [];
+      for (const p of PRODUCTS) {
+        if (cart[p.id] > 0) parts.push(`${p.short}×${cart[p.id]}`);
+      }
+      if (customExtra > 0) parts.push(`加購/奉獻 $${customExtra}`);
+      return parts.join(" ＋ ");
+    }
+
+    function buildTwqrUri(amount) {
+      const bank = (config.bankCode || "812").replace(/\D/g, "").padStart(3, "0").slice(0, 3);
+      const digits = (config.account || "").replace(/\D/g, "");
+      const paddedAcc = digits.padStart(16, "0").slice(-16);
+      const autoAmt = document.getElementById("autoAmountCheck").checked;
+      let uri = `TWQRP://%E5%80%8B%E4%BA%BA%E8%BD%89%E5%B8%B3/158/02/V1?D5=${bank}&D6=${paddedAcc}&D10=901`;
+      if (autoAmt && amount > 0) {
+        uri += `&D1=${amount * 100}`;
+      }
+      return uri;
+    }
+
+    function renderProducts() {
+      const grid = document.getElementById("productGrid");
+      grid.innerHTML = PRODUCTS.map(p => {
+        const q = cart[p.id] || 0;
+        return `
+          <div class="product-card ${p.cls} ${q > 0 ? "active" : ""}">
+            <div class="p-top">
+              <div>
+                <div class="p-name"><span>${p.emoji}</span>${p.name}</div>
+                <div class="p-desc">${p.desc}</div>
+              </div>
+              <div class="p-price">$${p.price}</div>
+            </div>
+            <div class="p-controls">
+              <div class="stepper">
+                <button class="step-btn" onclick="changeQty('${p.id}', -1)" aria-label="減少">−</button>
+                <div class="qty-num">${q}</div>
+                <button class="step-btn plus" onclick="changeQty('${p.id}', 1)" aria-label="增加">＋</button>
+              </div>
+              <div class="quick-adds">
+                <button class="quick-btn" onclick="changeQty('${p.id}', 2)">+2</button>
+                <button class="quick-btn" onclick="changeQty('${p.id}', 3)">+3</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderAccountHeader() {
+      const pill = document.getElementById("accountStatusPill");
+      if (config.isOfficial) {
+        pill.textContent = "● 正式專用小查罐";
+        pill.classList.add("official");
+      } else {
+        pill.textContent = "● 暫用帳戶・明天 04:00 後更換";
+        pill.classList.remove("official");
+      }
+      document.getElementById("headerAccountText").textContent =
+        `收款帳號：${config.bankName}(${config.bankCode}) ${config.account}`;
+      document.getElementById("stageAccountLabel").textContent =
+        `${config.bankName} (${config.bankCode})｜${config.label}`;
+      document.getElementById("stageAccountNum").textContent = config.account;
+    }
+
+    function renderQR() {
+      const total = getCartTotal();
+      const desc = getCartDesc();
+      document.getElementById("dueAmount").textContent = `NT$ ${total.toLocaleString()}`;
+      document.getElementById("cartSummary").textContent =
+        desc ? desc : "尚未選購商品（目前為自由輸入金額模式）";
+
+      const feeBanner = document.getElementById("feeBanner");
+      if (total > 1000) {
+        feeBanner.className = "fee-banner warn";
+        feeBanner.textContent = "💡 金額超過 1,000 元：LINE Pay Money 跨轉手續費 5 元、網銀 15 元（可拆成兩筆 1,000 元內免手續費）";
+      } else if (total > 500) {
+        feeBanner.className = "fee-banner";
+        feeBanner.textContent = "💚 LINE Pay Money 掃此碼免手續費！（網銀跨轉 501–1,000 元手續費 10 元）";
+      } else {
+        feeBanner.className = "fee-banner";
+        feeBanner.textContent = "✨ LINE Pay Money（1,000 元內）與網銀（500 元內）掃此碼皆免手續費";
+      }
+
+      const customBadge = document.getElementById("customAddedBadge");
+      if (customExtra > 0) {
+        customBadge.style.display = "inline";
+        customBadge.textContent = `已加購/奉獻 +$${customExtra}`;
+      } else {
+        customBadge.style.display = "none";
+      }
+
+      const uri = buildTwqrUri(total);
+      const svg = MiniQR.toSVG(uri);
+      document.getElementById("qrContainer").innerHTML = svg;
+      document.getElementById("confirmPayBtn").disabled = total <= 0;
+    }
+
+    function renderKPI() {
+      let totalRev = 0;
+      const sold = { oilrice: 0, tofu: 0, cinnamon: 0, tea: 0 };
+      for (const rec of history) {
+        totalRev += rec.total;
+        for (const p of PRODUCTS) sold[p.id] += (rec.items[p.id] || 0);
+      }
+      document.getElementById("kpiTotal").textContent = `NT$ ${totalRev.toLocaleString()}`;
+      document.getElementById("historyCountBadge").textContent = history.length;
+      document.getElementById("kpiPills").innerHTML = PRODUCTS.map(p =>
+        `<span class="kpi-pill">${p.emoji} ${p.short} ${sold[p.id]}</span>`
+      ).join("");
+    }
+
+    function changeQty(id, delta) {
+      cart[id] = Math.max(0, (cart[id] || 0) + delta);
+      renderProducts();
+      renderQR();
+    }
+
+    function addCustom(amt) {
+      customExtra += amt;
+      renderQR();
+    }
+
+    function addCustomFromInput() {
+      const inp = document.getElementById("customInput");
+      const val = parseInt(inp.value, 10);
+      if (!val || val <= 0) return;
+      customExtra += val;
+      inp.value = "";
+      renderQR();
+    }
+
+    function clearCart() {
+      cart = { oilrice: 0, tofu: 0, cinnamon: 0, tea: 0 };
+      customExtra = 0;
+      renderProducts();
+      renderQR();
+    }
+
+    function recordOrder() {
+      const total = getCartTotal();
+      if (total <= 0) return;
+      const now = new Date();
+      const timeStr = now.toLocaleTimeString("zh-TW", { hour12: false, hour: "2-digit", minute: "2-digit", second: "2-digit" });
+      history.unshift({
+        id: Date.now(),
+        time: timeStr,
+        total,
+        desc: getCartDesc(),
+        items: { ...cart },
+        customExtra
+      });
+      saveJSON("chixin_pos_history_v2", history);
+      clearCart();
+      renderKPI();
+      showToast(`已記帳 NT$ ${total.toLocaleString()}（單一小查罐）`);
+    }
+
+    function copyAccount() {
+      const clean = config.account.replace(/\D/g, "");
+      navigator.clipboard?.writeText(clean).then(() => {
+        showToast(`已複製帳號 ${clean}`);
+      }).catch(() => {
+        showToast(`帳號：${clean}`);
+      });
+    }
+
+    function openZoomModal() {
+      const total = getCartTotal();
+      document.getElementById("zoomAmount").textContent = total > 0 ? `NT$ ${total.toLocaleString()}` : "自由輸入金額";
+      document.getElementById("zoomItems").textContent = getCartDesc() || "掃碼後請於 App 內輸入金額";
+      document.getElementById("zoomQrContainer").innerHTML = MiniQR.toSVG(buildTwqrUri(total));
+      document.getElementById("zoomAccount").textContent = `${config.bankName}(${config.bankCode}) ${config.account}`;
+      openModal("zoomModal");
+    }
+
+    function openModal(id) {
+      if (id === "settingsModal") {
+        document.getElementById("setBankCode").value = config.bankCode;
+        document.getElementById("setBankName").value = config.bankName;
+        document.getElementById("setAccount").value = config.account;
+        document.getElementById("setLabel").value = config.label;
+        document.getElementById("setOfficial").checked = !!config.isOfficial;
+      } else if (id === "historyModal") {
+        renderHistoryModal();
+      }
+      document.getElementById(id).classList.add("open");
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove("open");
+    }
+
+    function saveSettings() {
+      const bankCode = document.getElementById("setBankCode").value.trim() || "812";
+      const bankName = document.getElementById("setBankName").value.trim() || "台新銀行";
+      const account = document.getElementById("setAccount").value.trim();
+      const label = document.getElementById("setLabel").value.trim() || "吃心絕對 C4 公益市集";
+      const isOfficial = document.getElementById("setOfficial").checked;
+      if (account.replace(/\D/g, "").length < 10) {
+        showToast("請輸入有效的銀行帳號");
+        return;
+      }
+      config = { bankCode, bankName, account, label, isOfficial };
+      saveJSON("chixin_pos_config_v2", config);
+      renderAccountHeader();
+      renderQR();
+      closeModal("settingsModal");
+      showToast("已更新收款帳號與 QR Code");
+    }
+
+    function resetSettings() {
+      config = JSON.parse(JSON.stringify(DEFAULT_CONFIG));
+      saveJSON("chixin_pos_config_v2", config);
+      renderAccountHeader();
+      renderQR();
+      closeModal("settingsModal");
+      showToast("已恢復預設帳號");
+    }
+
+    function renderHistoryModal() {
+      const totalRev = history.reduce((s, r) => s + r.total, 0);
+      document.getElementById("historySummaryBox").textContent =
+        `累計 ${history.length} 筆｜實收總額 NT$ ${totalRev.toLocaleString()}（全數入帳 ${config.bankName} ${config.account}）`;
+      const list = document.getElementById("historyList");
+      if (!history.length) {
+        list.innerHTML = `<div style="text-align:center; color:#9ca3af; padding:24px 0;">尚無結帳紀錄</div>`;
+        return;
+      }
+      list.innerHTML = history.map(r => `
+        <div class="history-item">
+          <div>
+            <div class="history-time">${r.time}</div>
+            <div class="history-desc">${r.desc}</div>
+          </div>
+          <div class="history-amt">+NT$ ${r.total.toLocaleString()}</div>
+        </div>
+      `).join("");
+    }
+
+    function clearHistory() {
+      if (!history.length) return;
+      if (!confirm("確定要清除本機所有今日紀錄嗎？")) return;
+      history = [];
+      saveJSON("chixin_pos_history_v2", history);
+      renderKPI();
+      renderHistoryModal();
+      showToast("已清除今日紀錄");
+    }
+
+    function exportCSV() {
+      if (!history.length) { showToast("目前沒有紀錄可匯出"); return; }
+      const header = ["時間", "品項明細", "油飯", "豆乾", "肉桂捲", "養生茶", "加購奉獻", "總金額"];
+      const rows = history.map(r => [
+        r.time,
+        `"${(r.desc || "").replace(/"/g, '""')}"`,
+        r.items.oilrice || 0,
+        r.items.tofu || 0,
+        r.items.cinnamon || 0,
+        r.items.tea || 0,
+        r.customExtra || 0,
+        r.total
+      ]);
+      const csv = "\uFEFF" + [header, ...rows].map(r => r.join(",")).join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `吃心絕對C4_收款紀錄_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+    }
+
+    let toastTimer;
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.remove("show"), 2200);
+    }
+
+    // Init
+    renderProducts();
+    renderAccountHeader();
+    renderQR();
+    renderKPI();
+  </script>
+</body>
+</html>
