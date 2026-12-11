@@ -779,9 +779,9 @@
       <div>
         <div class="brand-title-row">
           <h1 class="brand-title">吃心絕對｜公益市集收款機</h1>
-          <span id="accountStatusPill" class="status-pill">● 暫用帳戶・明天 04:00 後更換</span>
+          <span id="accountStatusPill" class="status-pill official">● 正式專用小查罐</span>
         </div>
-        <div id="headerAccountText" class="brand-sub">收款帳號：台新銀行(812) 2888-18-1434699-7</div>
+        <div id="headerAccountText" class="brand-sub">收款帳號：台新銀行(812) 2888-18-1441857-9</div>
       </div>
     </div>
     <div class="top-actions">
@@ -871,8 +871,8 @@
 
         <div class="acct-box">
           <div>
-            <div id="stageAccountLabel" class="acct-meta">台新銀行 (812)｜巴拿巴宣教團購用（暫用）</div>
-            <div id="stageAccountNum" class="acct-num">2888-18-1434699-7</div>
+            <div id="stageAccountLabel" class="acct-meta">台新銀行 (812)｜吃心絕對擺攤收款</div>
+            <div id="stageAccountNum" class="acct-num">2888-18-1441857-9</div>
           </div>
           <button class="copy-btn" onclick="copyAccount()">複製帳號</button>
         </div>
@@ -933,7 +933,7 @@
       </div>
       <div class="field">
         <label>收款帳號（可含連字號，系統會自動補零至 16 碼產生 TWQR）</label>
-        <input id="setAccount" type="text" placeholder="2888-18-1434699-7" />
+        <input id="setAccount" type="text" placeholder="2888-18-1441857-9" />
       </div>
       <div class="field">
         <label>子帳戶名稱備註</label>
@@ -1301,12 +1301,12 @@
     const DEFAULT_CONFIG = {
       bankCode: "812",
       bankName: "台新銀行",
-      account: "2888-18-1434699-7",
-      label: "巴拿巴宣教團購用（暫用）",
-      isOfficial: false
+      account: "2888-18-1441857-9",
+      label: "吃心絕對擺攤收款",
+      isOfficial: true
     };
 
-    let config = loadJSON("chixin_pos_config_v2", DEFAULT_CONFIG);
+    let config = loadJSON("chixin_pos_config_v3", DEFAULT_CONFIG);
     let history = loadJSON("chixin_pos_history_v2", []);
     let cart = { oilrice: 0, tofu: 0, cinnamon: 0, tea: 0 };
     let customExtra = 0;
@@ -1535,7 +1535,7 @@
         return;
       }
       config = { bankCode, bankName, account, label, isOfficial };
-      saveJSON("chixin_pos_config_v2", config);
+      saveJSON("chixin_pos_config_v3", config);
       renderAccountHeader();
       renderQR();
       closeModal("settingsModal");
@@ -1544,7 +1544,7 @@
 
     function resetSettings() {
       config = JSON.parse(JSON.stringify(DEFAULT_CONFIG));
-      saveJSON("chixin_pos_config_v2", config);
+      saveJSON("chixin_pos_config_v3", config);
       renderAccountHeader();
       renderQR();
       closeModal("settingsModal");
