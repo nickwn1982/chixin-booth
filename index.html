@@ -140,7 +140,26 @@ dialog .db{padding:12px 16px 16px}
 .upl label{flex:1;display:flex;align-items:center;justify-content:center;gap:4px;min-height:44px;border:2px dashed var(--gold);border-radius:12px;background:var(--gold-soft);color:#8A5A00;font-weight:800;font-size:15px;cursor:pointer}
 .upl input{display:none}
 .hide{display:none!important}
-@media (max-width:380px){.who{grid-template-columns:repeat(3,1fr)}.steps button{font-size:12px}}
+.seg{display:flex;gap:6px;background:#F3ECE0;padding:4px;border-radius:13px;margin:10px 0}
+.seg button{flex:1;min-height:40px;border:none;border-radius:10px;background:transparent;font:inherit;font-size:14.5px;font-weight:800;color:var(--muted);cursor:pointer;padding:6px 4px;transition:.15s}
+.seg button.on{background:#fff;color:var(--red);box-shadow:0 1px 4px rgba(0,0,0,.1)}
+.map-frame{position:relative;border-radius:14px;overflow:hidden;border:2px solid var(--line);background:#174529;cursor:zoom-in}
+.map-frame img{display:block;width:100%;height:auto}
+.map-hint{position:absolute;right:10px;bottom:10px;background:rgba(20,30,22,.82);color:#fff;font-size:13px;font-weight:700;padding:5px 11px;border-radius:999px;pointer-events:none;backdrop-filter:blur(4px)}
+.route-box{background:#FAF7F1;border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;margin:8px 0 4px}
+.route-box .rt-head{font-weight:900;font-size:16px;color:var(--green);margin-bottom:6px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.route-box ol{margin:4px 0 0;padding-left:20px;font-size:15.5px}
+.route-box ol li{margin:4px 0}
+.route-box .rt-tip{margin-top:8px;padding-top:8px;border-top:1px dashed var(--line);font-size:14px;color:var(--muted)}
+.lb{position:fixed;inset:0;z-index:80;background:rgba(12,22,16,.95);display:flex;flex-direction:column}
+.lb-bar{display:flex;align-items:center;gap:8px;padding:calc(10px + env(safe-area-inset-top,0px)) 12px 10px;color:#fff;background:rgba(0,0,0,.45)}
+.lb-bar .lb-t{flex:1;font-size:15px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lb-bar button{min-height:38px;padding:0 12px;border-radius:10px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.14);color:#fff;font:inherit;font-size:14px;font-weight:800;cursor:pointer}
+.lb-body{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;display:flex;align-items:flex-start;justify-content:center;padding:10px}
+.lb-body img{max-width:100%;height:auto;border-radius:8px;transition:width .2s ease;cursor:zoom-in}
+.lb-body.z2{justify-content:flex-start}
+.lb-body.z2 img{max-width:none;width:200%;cursor:zoom-out}
+@media (max-width:380px){.who{grid-template-columns:repeat(3,1fr)}.steps button{font-size:12px}.seg button{font-size:13.5px}}
 </style>
 </head>
 <body>
@@ -167,6 +186,31 @@ dialog .db{padding:12px 16px 16px}
     <div class="btns">
       <a class="btn gold" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=%E5%A4%A7%E5%AE%89%E6%A3%AE%E6%9E%97%E5%85%AC%E5%9C%92">🧭 開啟導航</a>
       <button class="btn ghost" style="background:#fff" onclick="shareApp()">📤 分享給親友</button>
+    </div>
+  </div>
+
+  <div class="card" id="c4MapCard">
+    <h2>📍 C4 攤位位置圖與找路指引</h2>
+    <div class="note red" style="margin-top:0"><b>🎯 一句話找 C4</b>：從新生南路二段 <b>9 號出入口</b>進園最近（步行約 2 分鐘）→ 找「<b>C 區服務台（C01）</b>」旁涼亭，沿粉紅 C 區往前第 3 攤就是 <b>C4 吃心絕對</b>！</div>
+    <div class="seg" id="mapTabs">
+      <button class="on" data-m="c4" onclick="switchMap('c4')">📍 C4 位置標註圖</button>
+      <button data-m="poster" onclick="switchMap('poster')">📋 完整攤位表 (A–D區)</button>
+    </div>
+    <div class="map-frame" onclick="openLightbox()" role="button" tabindex="0" aria-label="點圖放大檢視攤位圖">
+      <img id="c4MapImg" src="./booth-map-c4.jpg" alt="C4 吃心絕對 攤位位置標註圖" loading="eager">
+      <span class="map-hint">🔍 點圖全螢幕放大</span>
+    </div>
+    <p class="mini" style="margin:6px 2px 0">※ 攤位圖依大會官方地圖製作（上方為新生南路二段、右側為信義路三段捷運站）。</p>
+    <h3>🚶 怎麼走最快？（點選出發點）</h3>
+    <div class="seg" id="routeTabs">
+      <button class="on" data-r="mrt" onclick="switchRoute('mrt')">🚇 捷運 2 號</button>
+      <button data-r="gate9" onclick="switchRoute('gate9')">🚪 9 號入口</button>
+      <button data-r="gate74" onclick="switchRoute('gate74')">🚶 7 號 / 4 號</button>
+    </div>
+    <div class="route-box" id="routeBox"></div>
+    <div class="btns">
+      <a class="btn green" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=%E5%A4%A7%E5%AE%89%E6%A3%AE%E6%9E%97%E5%85%AC%E5%9C%92+9%E8%99%9F%E5%87%BA%E5%85%A5%E5%8F%A3">🧭 導航至 9 號入口</a>
+      <button class="btn gold" onclick="copyDirections()">📋 複製找路指引</button>
     </div>
   </div>
 
@@ -358,6 +402,17 @@ dialog .db{padding:12px 16px 16px}
   </form>
 </dialog>
 
+<div class="lb hide" id="mapLightbox" onclick="if(event.target===this)closeLightbox()">
+  <div class="lb-bar">
+    <span class="lb-t" id="lbTitle">📍 C4 位置標註圖</span>
+    <button type="button" id="lbZoomBtn" onclick="toggleLbZoom()">🔍 放大 2x</button>
+    <button type="button" onclick="closeLightbox()">✕ 關閉</button>
+  </div>
+  <div class="lb-body" id="lbBody" onclick="if(event.target===this)closeLightbox()">
+    <img id="lbImg" src="./booth-map-c4.jpg" alt="攤位圖放大檢視" onclick="toggleLbZoom()">
+  </div>
+</div>
+
 <div class="toast" id="toast"></div>
 
 <script>
@@ -390,8 +445,9 @@ const PRODUCTS = [
   { ic:'🥐', nm:'十二籃肉桂捲', pr:'$200 / 份', ds:'三個一份｜每日限量，售完為止' },
 ];
 const STALLS = [
+  { code:'C01', nm:'C 區服務台（地標）', ds:'B/C 區交會處・近涼亭與 2 號公廁，沿 C 區往前第 3 攤即達 C4' },
   { code:'C4', nm:'吃心絕對', ds:'油飯（客家・紫米素・麻油雞）・養生茶・十二籃豆乾・肉桂捲', main:true },
-  { code:'C5', nm:'天父的暖暖包', ds:'C4 隔壁攤位' },
+  { code:'C5', nm:'天父的暖暖包', ds:'C4 隔壁攤位（台北真理堂・巴拿巴宣教學院）' },
   { code:'C6', nm:'啵啵 快樂製造所', ds:'C5 隔壁攤位' },
 ];
 
@@ -546,6 +602,87 @@ $('#tabs').addEventListener('click',e=>{ const b=e.target.closest('button'); if(
 /* =====================================================================
  *  1. 親友導覽
  * ===================================================================== */
+const MAP_SRCS = {
+  c4: { src:'./booth-map-c4.jpg', title:'📍 C4 位置標註圖（大安森林公園）' },
+  poster: { src:'./booth-poster.jpg', title:'📋 2026 臺北耶誕愛無限 完整攤位表 (A–D區)' },
+};
+let curMapKey = 'c4';
+function switchMap(k){
+  if(!MAP_SRCS[k]) return;
+  curMapKey = k;
+  const m = MAP_SRCS[k];
+  $('#c4MapImg').src = m.src;
+  $('#c4MapImg').alt = m.title;
+  document.querySelectorAll('#mapTabs button').forEach(b=>b.classList.toggle('on', b.dataset.m===k));
+}
+function openLightbox(){
+  const m = MAP_SRCS[curMapKey] || MAP_SRCS.c4;
+  $('#lbTitle').textContent = m.title;
+  $('#lbImg').src = m.src;
+  $('#lbBody').classList.remove('z2');
+  $('#lbZoomBtn').textContent = '🔍 放大 2x';
+  $('#mapLightbox').classList.remove('hide');
+  document.body.style.overflow = 'hidden';
+}
+function closeLightbox(){
+  $('#mapLightbox').classList.add('hide');
+  document.body.style.overflow = '';
+}
+function toggleLbZoom(){
+  const z = $('#lbBody').classList.toggle('z2');
+  $('#lbZoomBtn').textContent = z ? '🔎 還原大小' : '🔍 放大 2x';
+}
+document.addEventListener('keydown', e=>{ if(e.key==='Escape' && !$('#mapLightbox').classList.contains('hide')) closeLightbox(); });
+
+const ROUTES = {
+  mrt: {
+    title: '🚇 捷運大安森林公園站 2 號出口', badge: '約 5–6 分鐘', steps: [
+      '從淡水信義線「大安森林公園站」<b>2 號出口</b>出站入園（會先看到耶誕主燈與 A 區市集）。',
+      '往<b>露天音樂台（愛無限主舞台）</b>方向直走，經過 2 號公廁與 B 區。',
+      '抵達 <b>B/C 區交會處（C01 C 區服務台・近涼亭）</b>，沿粉紅 C 區往前數 <b>3 攤</b>即抵達 <b>C4 吃心絕對</b>！',
+    ],
+    tip: '💡 沿途指標：A 區 → 愛無限主舞台 → 2 號公廁 → C 區服務台 → C4。',
+  },
+  gate9: {
+    title: '🚪 新生南路二段 9 號出入口（最近）', badge: '約 2 分鐘', steps: [
+      '從新生南路二段「<b>大安森林公園 9 號出入口</b>」進入公園（搭公車或計程車下車最推薦此點）。',
+      '直走約 1 分鐘即可看到左手邊 <b>B 區服務台</b>與 <b>2 號公廁</b>。',
+      '微向右前方步行約 50 公尺至「<b>C 區服務台（C01）</b>」旁涼亭，往前第 3 攤就是 <b>C4 吃心絕對</b>！',
+    ],
+    tip: '💡 計程車／親友接送請直接定位「大安森林公園 9 號出入口」。',
+  },
+  gate74: {
+    title: '🚶 和平東路 7 號 ／ 建國南路 4 號出入口', badge: '約 4–5 分鐘', steps: [
+      '<b>7 號出入口（和平東路側）</b>：入園直走往中央涼亭方向，經過流動廁所即進入 C 區，往 C 區服務台方向找 <b>C4</b>。',
+      '<b>4 號出入口（建國南路側）</b>：入園往露天音樂台方向直走，穿過 B 區後左轉至 <b>C 區服務台（C01）</b>，往前第 3 攤即達 <b>C4</b>。',
+    ],
+    tip: '💡 附近明顯地標：露天音樂台（愛無限主舞台）、2 號公廁、C 區服務台、涼亭。',
+  },
+};
+function switchRoute(k){
+  const r = ROUTES[k] || ROUTES.mrt;
+  document.querySelectorAll('#routeTabs button').forEach(b=>b.classList.toggle('on', b.dataset.r===k));
+  $('#routeBox').innerHTML = `<div class="rt-head"><span>${r.title}</span><span class="pill green">${r.badge}</span></div>` +
+    `<ol>${r.steps.map(s=>`<li>${s}</li>`).join('')}</ol>` +
+    `<div class="rt-tip">${r.tip}</div>`;
+}
+function copyDirections(){
+  const txt = [
+    '🎄【C4 吃心絕對｜找路指引】',
+    '📅 12/12（六）– 12/13（日）11:00–19:00',
+    '📍 大安森林公園｜市集 C 區 C4 攤位（台北真理堂・巴拿巴宣教學院）',
+    '',
+    '✨ 最快走法（約 2 分鐘）：',
+    '從「新生南路二段 9 號出入口」進園 → 找「C 區服務台（C01）」旁涼亭 → 沿 C 區往前第 3 攤就是 C4 吃心絕對！',
+    '',
+    '🚇 搭捷運（約 5–6 分鐘）：',
+    '大安森林公園站 2 號出口 → 經 A 區、愛無限主舞台（露天音樂台）→ C 區服務台 → 往前第 3 攤即達 C4。',
+    '',
+    '🗺️ 互動攤位圖與菜單：' + location.href.split('#')[0],
+  ].join('\n');
+  copyText(txt);
+}
+
 function renderGuide(){
   $('#prodList').innerHTML = PRODUCTS.map(p=>`
     <div class="prod"><div class="ic">${p.ic}</div>
@@ -556,6 +693,7 @@ function renderGuide(){
     <div class="stall ${s.main?'main':''}"><div class="code">${s.code}</div>
       <div><div style="font-weight:900">${esc(s.nm)} ${s.main?'<span class="pill red">本攤</span>':''}</div>
       <div class="mini">${esc(s.ds)}</div></div></div>`).join('');
+  switchRoute('mrt');
 }
 
 /* =====================================================================
